@@ -684,6 +684,8 @@ What a reader could look up elsewhere is exactly what a mandated claim is often 
 
 Re-read these steps rather than recalling them because a half-remembered checklist is the failure this skill exists to prevent.
 
+Documents written together share one run because what the gate checks is each document's own text, which a shared run still checks row by row; a run per document only repeats the load.
+
 ### Step 1 - Contract
 
 The personal `doc-types.md` and `owners.md` are read before the project ones because doc-type contracts and owner maps follow the backend sections' order, so that one rule covers all three (#66). Why that order makes the project file win is under `## reference/defining-backends.md` → `### Where overrides live`.

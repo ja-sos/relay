@@ -32,8 +32,10 @@ by slash command, by a workflow step, by an instruction naming the text - is per
 change wording the user has already seen. The exception is your own mid-turn discovery that the
 skill never ran: say so in one line and let the user decide, rather than reworking first.
 
-**One run per document.** Having run this skill earlier in the session buys nothing for the
-next one. Re-read these steps rather than recalling them.
+**One run can cover several documents written together.** Documents with the same reader and
+goal share one Step 2 brief; every other step, and every gate row, applies to each document's
+own text. A run earlier in the session covers nothing written after it: re-read these steps
+rather than recalling them.
 
 **The short path is for skill-mandated run documents alone.** `baton:implement-handoff` and
 `baton:review-handoff` name it wherever they write a pull request body or a Run report - the

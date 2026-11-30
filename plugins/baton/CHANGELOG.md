@@ -11,6 +11,9 @@ written for an earlier version has to account for. Newest first.
   deviation in the pull request body or the Run report, never past an action they list as a
   stop. `write-deliverables` keeps what the reader needs through a KEEP line, and `claim-audit`
   names the step in its audit.
+- `write-deliverables` no longer takes one run per document: documents written together share
+  a run, and those with the same reader and goal share one Step 2 brief. Every gate row still
+  checks each document's own text.
 - The `remind-deliverable-skill` `UserPromptSubmit` hook is removed. A setup that wants the
   reminder carries its own instruction or hook.
 
