@@ -5,6 +5,10 @@ description: Use when writing or revising any text another person or a future se
 
 # Write deliverables
 
+**Goal:** the document's reader can do what it was written for, from the fewest words that
+carry it. The steps and the gate serve that: where a gate row, applied as written, would cut
+something the reader needs, keep it with a KEEP line (Step 5) rather than cutting it.
+
 **Scope is the audience, not the location.** A draft pasted into the conversation for approval
 is still text for its reader and takes these passes in full; showing it to the user first does
 not make it a chat message. The one exemption is your conversational reply to the user - the
@@ -28,8 +32,10 @@ by slash command, by a workflow step, by an instruction naming the text - is per
 change wording the user has already seen. The exception is your own mid-turn discovery that the
 skill never ran: say so in one line and let the user decide, rather than reworking first.
 
-**One run per document.** Having run this skill earlier in the session buys nothing for the
-next one. Re-read these steps rather than recalling them.
+**One run can cover several documents written together.** Documents with the same reader and
+goal share one Step 2 brief; every other step, and every gate row, applies to each document's
+own text. A run earlier in the session covers nothing written after it: re-read these steps
+rather than recalling them.
 
 **The short path is for skill-mandated run documents alone.** `baton:implement-handoff` and
 `baton:review-handoff` name it wherever they write a pull request body or a Run report - the

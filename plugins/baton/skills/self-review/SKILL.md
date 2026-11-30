@@ -9,6 +9,13 @@ Review a branch an unattended run produced, before it reaches another person. Ap
 `baton:implement-handoff` wrote the branch. A branch a person wrote goes to the review
 engine directly - the premise here is that every artifact on the branch is agent output.
 
+**Goal:** the implementation does what its spec asks and is correct before another person looks
+at it. Weigh every finding by what it changes about that.
+
+The steps below serve this goal. Where following a step as written would work against it, tell
+the user which step and what following it would cost the goal, and let them rule, rather than
+following or skipping it silently.
+
 Every operation named below comes from the backend. The files load in the order
 `defining-backends.md` "Where overrides live" sets:
 

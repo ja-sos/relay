@@ -8,6 +8,10 @@ Headings name the source file, by its path under `plugins/baton/`, and the step 
 note came from, by the name it has in that file now. This file sits outside `plugins/baton/`,
 so it does not ship with the plugin.
 
+Each skill's **Goal:** paragraph stays in the source rather than here. A run that meets a case
+its steps did not foresee, or a step whose literal reading works against what the skill is for,
+has nothing else in the skill to weigh the steps against.
+
 ## skills/implement-handoff/SKILL.md
 
 ### Opening
@@ -679,6 +683,8 @@ A mandated heading is never dropped as redundant because an empty mandated secti
 What a reader could look up elsewhere is exactly what a mandated claim is often for: that they do not have to.
 
 Re-read these steps rather than recalling them because a half-remembered checklist is the failure this skill exists to prevent.
+
+Documents written together share one run because what the gate checks is each document's own text, which a shared run still checks row by row; a run per document only repeats the load.
 
 ### Step 1 - Contract
 

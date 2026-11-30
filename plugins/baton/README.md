@@ -36,9 +36,9 @@ Each is invocable as `/baton:<name>`, and each also fires on its own description
 
 ## Hooks
 
-Two non-blocking POSIX `sh` hooks ship: `remind-deliverable-skill` (`UserPromptSubmit`) and
-`gate-subagent-claim-audit` (`SubagentStart`, every subagent at start). Each script's header,
-under `hooks/`, says what it adds. `claude plugin disable baton` stops both.
+One non-blocking POSIX `sh` hook ships: `gate-subagent-claim-audit` (`SubagentStart`, every
+subagent at start). Its header, under `hooks/`, says what it adds. `claude plugin disable baton`
+stops it.
 
 ## Pointing it at a different tracker
 

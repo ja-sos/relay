@@ -9,6 +9,14 @@ Review someone else's pull request and leave the findings on it. Sibling to
 `baton:self-review`, which reviews a branch this side produced and lands findings as fixes
 rather than comments.
 
+**Goal:** the pull request's author gets findings on whether the change does what it sets out
+to do and is correct, each one they can act on. Weigh every finding by what it changes about
+that.
+
+The steps below serve this goal. Where following a step as written would work against it, tell
+the user which step and what following it would cost the goal, and let them rule, rather than
+following or skipping it silently.
+
 Every operation named below comes from the backend. The files load in the order
 `defining-backends.md` "Where overrides live" sets:
 

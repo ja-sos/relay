@@ -8,6 +8,10 @@ description: Use when the user invokes it on a response, or before stating how a
 Every factual claim gets a class and a verdict, recorded in a table. No table, no audit.
 Confidence is not a class, and a fluent causal story is not evidence.
 
+**Goal:** the reader can tell which statements rest on evidence from this session, and nothing
+unsupported is stated as fact. Where a step, applied as written, would work against this goal,
+say so in the audit, naming the step.
+
 ## Step 1 - Extract
 
 Quote each factual claim from the target response verbatim - statements that something **is**

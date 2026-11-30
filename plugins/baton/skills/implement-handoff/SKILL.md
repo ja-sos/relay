@@ -13,6 +13,15 @@ Nobody is watching. Ask no questions - `AskUserQuestion` has no one to answer it
 reaches the user except the pull request, a stop, or the no-change exit Step 2 takes for a
 handoff HEAD already satisfies.
 
+**Goal:** a pull request that delivers what the handoff asks for, with everything the run could
+not settle stated where a person will see it.
+
+The steps below serve this goal. Where following a step as written would work against it,
+nobody is here to rule: take the course that serves the goal, and name the step, the conflict
+and what this run did in the pull request body, or in the Run report where the run stops. This
+never permits an action "What this run may do unasked" lists as a stop, and never turns a stop
+into a judgement call.
+
 Every operation named below comes from the backend. Load its files in the order
 `defining-backends.md`, `## Where overrides live`, sets, later files overriding earlier by `##`
 heading. First:
