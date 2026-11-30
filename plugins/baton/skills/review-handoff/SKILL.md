@@ -18,6 +18,15 @@ Nobody is watching. Ask no questions - `AskUserQuestion` has no one to answer it
 reaches the user except the push, the pull request body, the replies Step 6 posts to the
 requested reviewer's findings, and the Run report `reviewed` or `stopped` posts.
 
+**Goal:** when a person first opens the pull request, it does what its spec asks, and what this
+run could not settle is stated rather than hidden.
+
+The steps below serve this goal. Where following a step as written would work against it,
+nobody is here to rule: take the course that serves the goal, and name the step, the conflict
+and what this run did in the pull request body, or in the Run report where the run stops. This
+never permits an action "What this run may do unasked" lists as a stop, and never turns a stop
+into a judgement call.
+
 Every operation named below comes from the backend, its files loaded in the order
 `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md` "Where overrides live" sets. Load the
 shipped file and run the route check at its top:

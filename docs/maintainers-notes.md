@@ -8,6 +8,10 @@ Headings name the source file, by its path under `plugins/baton/`, and the step 
 note came from, by the name it has in that file now. This file sits outside `plugins/baton/`,
 so it does not ship with the plugin.
 
+Each skill's **Goal:** paragraph stays in the source rather than here. A run that meets a case
+its steps did not foresee, or a step whose literal reading works against what the skill is for,
+has nothing else in the skill to weigh the steps against.
+
 ## skills/implement-handoff/SKILL.md
 
 ### Opening

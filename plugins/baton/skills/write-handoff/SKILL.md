@@ -10,6 +10,13 @@ context note** contract. Applies when the next session starts cold, on a machine
 need not be this one. Does not apply to a document belonging in the repo, or to an issue
 body - `baton:file-issue` covers issues.
 
+**Goal:** a session with none of this context resumes the work and builds what was decided,
+without re-deriving or relitigating it.
+
+The steps below serve this goal. Where following a step as written would work against it, tell
+the user which step and what following it would cost the goal, and let them rule, rather than
+following or skipping it silently.
+
 Every operation named below comes from the backend, its files loaded in the order
 `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md` "Where overrides live" sets. Load the
 shipped file and run the route check at its top:

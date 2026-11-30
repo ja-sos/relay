@@ -9,6 +9,14 @@ Work out what is wrong behind one issue and leave the answer on the issue. Appli
 issue describing a defect or a proposal. Does not apply to writing the fix, or to filing
 a new issue - `baton:file-issue` covers filing.
 
+**Goal:** the issue carries a verified cause and an approach that satisfies the issue and its
+specification documents, so the implementation run builds the right thing without coming back
+to ask.
+
+The steps below serve this goal. Where following a step as written would work against it, tell
+the user which step and what following it would cost the goal, and let them rule, rather than
+following or skipping it silently.
+
 Every operation named below comes from the backend, its files loaded in the order
 `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md` "Where overrides live" sets. Load the
 shipped file and run the route check at its top:

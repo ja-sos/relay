@@ -5,6 +5,10 @@ description: Use when writing or revising any text another person or a future se
 
 # Write deliverables
 
+**Goal:** the document's reader can do what it was written for, from the fewest words that
+carry it. The steps and the gate serve that: where a gate row, applied as written, would cut
+something the reader needs, keep it with a KEEP line (Step 5) rather than cutting it.
+
 **Scope is the audience, not the location.** A draft pasted into the conversation for approval
 is still text for its reader and takes these passes in full; showing it to the user first does
 not make it a chat message. The one exemption is your conversational reply to the user - the

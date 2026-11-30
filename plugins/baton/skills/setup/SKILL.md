@@ -8,6 +8,13 @@ description: Use when baton has to be pointed at a tracker other than GitHub, or
 Write one backend file for this project and prove it runs. Invoked only: no other baton skill
 calls this one.
 
+**Goal:** every operation a baton skill names resolves in this project's backend, and each one
+works when run.
+
+The steps below serve this goal. Where following a step as written would work against it, tell
+the user which step and what following it would cost the goal, and let them rule, rather than
+following or skipping it silently.
+
 The output is configuration, not prose. `baton:write-deliverables` does not apply to it, and
 `reference/defining-backends.md` fixes the sections, the operation names and the placeholder
 spellings.

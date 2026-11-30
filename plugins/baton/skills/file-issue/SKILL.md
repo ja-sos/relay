@@ -9,6 +9,13 @@ Turn review findings into tracker issues. Applies when the findings already exis
 session. Does not apply to filing from a description alone, or to commenting on an issue
 that exists.
 
+**Goal:** each finding becomes an issue a cold session can pick up and act on without
+re-deriving the finding.
+
+The steps below serve this goal. Where following a step as written would work against it, tell
+the user which step and what following it would cost the goal, and let them rule, rather than
+following or skipping it silently.
+
 Every operation named below comes from the backend. The files load in the order
 `defining-backends.md` "Where overrides live" sets:
 

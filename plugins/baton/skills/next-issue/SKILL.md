@@ -8,6 +8,13 @@ description: Use when the next issue to work on has to be chosen rather than nam
 Answer which issue to pick up next, and nothing else. This resolves; it does not investigate,
 comment, or change anything on the tracker.
 
+**Goal:** the user starts on an issue nobody has already scoped, knowing which issues were
+skipped and why.
+
+The steps below serve this goal. Where following a step as written would work against it, tell
+the user which step and what following it would cost the goal, and let them rule, rather than
+following or skipping it silently.
+
 Every operation named below comes from the backend, its files loaded in the order
 `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md` "Where overrides live" sets. Load the
 shipped file and run the route check at its top:

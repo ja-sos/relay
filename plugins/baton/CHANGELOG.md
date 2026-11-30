@@ -3,6 +3,17 @@
 What changed in each baton version that a backend file, a restated section or a handoff
 written for an earlier version has to account for. Newest first.
 
+## 0.3.11
+
+- Every skill opens with a **Goal:** paragraph naming what a good result is. A step that,
+  followed as written, works against the goal goes to the user in the attended skills.
+  `implement-handoff` and `review-handoff` take the course that serves the goal and name the
+  deviation in the pull request body or the Run report, never past an action they list as a
+  stop. `write-deliverables` keeps what the reader needs through a KEEP line, and `claim-audit`
+  names the step in its audit.
+- The `remind-deliverable-skill` `UserPromptSubmit` hook is removed. A setup that wants the
+  reminder carries its own instruction or hook.
+
 ## 0.3.10
 
 - `self-review` Step 2 decides a standing finding's scope by where its fix lands. A finding

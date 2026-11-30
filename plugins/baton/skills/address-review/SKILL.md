@@ -9,6 +9,13 @@ Turn review feedback on one pull request into changes and answers. Sibling to
 `baton:review-pr`, which is the outbound direction: someone else's code, findings that leave
 as a review.
 
+**Goal:** every piece of feedback ends in the change or the answer it calls for, judged against
+what the pull request is meant to deliver, and its reviewer can see what became of it.
+
+The steps below serve this goal. Where following a step as written would work against it, tell
+the user which step and what following it would cost the goal, and let them rule, rather than
+following or skipping it silently.
+
 Every operation named below comes from the backend. The files load in the order
 `defining-backends.md` "Where overrides live" sets:
 
