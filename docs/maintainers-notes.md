@@ -291,6 +291,10 @@ read the handoff's citations instead (`defining-backends.md`). A finding this ru
 reaches the pull request body as a standing finding, and `self-review` Step 2 re-rules it by
 where its fix lands (#73).
 
+The `unless` clause - a defect that exists only because of something the diff adds - is still
+checked against the diff, which is why `review-handoff` can carry it while it has no counterpart
+to `self-review`'s test 2 (#76).
+
 ### Step 5 - Push and update the pull request
 
 A push landing while the review ran is a stop because pushing over it - or merging it in, or
@@ -660,7 +664,11 @@ Findings land as fixes, never as comments on the pull request, because the branc
 
 A standing finding's scope follows where its fix lands, not whether the diff or a handoff step touches the code, because a handoff is an investigation's output and can miss a constraint. A test bound to the diff and the handoff's steps turned each such miss - a routed document clause governing the new behaviour, a repo doc the change leaves false - into a deferral in the pull request that caused it (#73). Naming those two kinds as exceptions was rejected: a miss of a third kind would still be deferred.
 
-A fix landing in another repository, in the pull request's base branch or a branch below it, or in work the spec assigns to another pull request stays outside the scope even where the change makes it necessary, because that fix belongs to another repository's or another pull request's change.
+Test 4 names a third kind, a defect that exists only because of what the diff adds, and is not the exception-naming that was rejected above, because it is keyed to something a reviewer can check against the diff: reachability only through a type, member or code path the diff introduces, or a test the diff adds that asserts the defect. Without it a defect the diff creates, whose fix lands in a file the diff does not edit, passed none of the tests and reached the user as outside scope (#76). The key keeps out a pre-existing defect the diff merely sits near, since that one is reachable without anything the diff introduces. Widening test 1 to "the code the finding is about" was rejected because it leaves that judgement open rather than checkable against the diff. Recording these findings as `unresolved` instead of ruling them in scope was rejected because the branch would still keep the defect.
+
+A fix that lands partly in another repository is judged per part because, ruled whole, a fix needing one new value whose display text lives in another repository takes its same-repository part out of scope with it (#76).
+
+A fix, or the part of one, landing in another repository, in the pull request's base branch or a branch below it, or in work the spec assigns to another pull request stays outside the scope even where the change makes it necessary, because that fix belongs to another repository's or another pull request's change.
 
 ### Step 3 - The gate
 

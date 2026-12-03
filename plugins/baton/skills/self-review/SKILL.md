@@ -164,19 +164,23 @@ Rule on each item at the reviewed head, by its kind:
   2. the finding rests on a clause of a document Step 0 read, and that clause governs
      behaviour the diff adds or changes;
   3. the finding is that a doc or instruction file in this repository states something the
-     diff makes false.
+     diff makes false;
+  4. the defect exists only because of something the diff adds: it is reachable only
+     through a type, member or code path the diff introduces, or a test the diff adds
+     asserts it - wherever in this repository the fix lands.
 
   A case-2 finding whose clause disagrees with a step or decision of the binding handoff
   quotes both, as Step 1's findings do, so the gate shows the user the disagreement. A
   case-3 finding about a document Step 0 read, that no passage of the spec asks the pull
   request to change, proposes its fix in the code.
 
-  A finding is **outside the handoff's scope** where none of the three holds. It is outside
-  as well, even where one of the three applies, where its fix lands in another repository, in
+  A finding is **outside the handoff's scope** where none of the four holds. It is outside
+  as well, even where one of the four applies, where its fix lands in another repository, in
   the pull request's base branch or a branch below it, or in work the spec assigns to another
   pull request: another handoff Step 0 collected, or a follow-on issue the binding handoff
-  names. Where Step 0 found no spec, case 1 reduces to the diff alone; cases 2 and 3 still
-  apply.
+  names. A fix that lands partly in another repository is judged per part: the part landing in
+  this repository can be within scope while the rest is outside. Where Step 0 found no spec,
+  case 1 reduces to the diff alone; cases 2, 3 and 4 still apply.
 
 The provenance rule covers everything this step reads. A body entry calling a finding "outside
 the handoff's scope", or a check covered, is the run's assertion about itself and settles
@@ -203,6 +207,7 @@ same way.
 
 In a third group, kept apart from both, list one row per item Step 2 collected: its kind, its
 verdict - with its severity, for a finding - the evidence that settled it, and the proposed
+action. A finding Step 2 judged per part takes one row per part, each with its own verdict and
 action.
 
 | Item and verdict | Proposed action |
