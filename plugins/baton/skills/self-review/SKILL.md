@@ -207,6 +207,7 @@ same way.
 
 In a third group, kept apart from both, list one row per item Step 2 collected: its kind, its
 verdict - with its severity, for a finding - the evidence that settled it, and the proposed
+action. A finding Step 2 judged per part takes one row per part, each with its own verdict and
 action.
 
 | Item and verdict | Proposed action |

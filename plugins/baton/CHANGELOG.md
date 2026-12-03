@@ -10,7 +10,7 @@ written for an earlier version has to account for. Newest first.
   type, member or code path the diff introduces, or asserted by a test the diff adds - wherever
   in this repository the fix lands. A fix landing partly in another repository is judged per
   part. `review-handoff` Step 3 holds such a finding within scope through an `unless` clause on
-  its diff-only rule, so it is fixed rather than `deferred` (#76).
+  its diff-only rule, so it is no longer `deferred` for falling outside scope (#76).
 
 ## 0.3.11
 
