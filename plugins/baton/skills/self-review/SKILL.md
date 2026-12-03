@@ -164,7 +164,7 @@ Rule on each item at the reviewed head, by its kind:
   2. the finding rests on a clause of a document Step 0 read, and that clause governs
      behaviour the diff adds or changes;
   3. the finding is that a doc or instruction file in this repository states something the
-     diff makes false.
+     diff makes false;
   4. the defect exists only because of something the diff adds: it is reachable only
      through a type, member or code path the diff introduces, or a test the diff adds
      asserts it - wherever in this repository the fix lands.
