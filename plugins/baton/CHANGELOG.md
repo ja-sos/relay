@@ -3,6 +3,15 @@
 What changed in each baton version that a backend file, a restated section or a handoff
 written for an earlier version has to account for. Newest first.
 
+## 0.3.12
+
+- `self-review` Step 2 adds a fourth scope test: a finding is within the handoff's scope
+  where the defect exists only because of something the diff adds - reachable only through a
+  type, member or code path the diff introduces, or asserted by a test the diff adds - wherever
+  in this repository the fix lands. A fix landing partly in another repository is judged per
+  part. `review-handoff` Step 3 holds such a finding within scope through an `unless` clause on
+  its diff-only rule, so it is fixed rather than `deferred` (#76).
+
 ## 0.3.11
 
 - Every skill opens with a **Goal:** paragraph naming what a good result is. A step that,

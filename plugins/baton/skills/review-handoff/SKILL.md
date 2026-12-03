@@ -283,9 +283,11 @@ the findings it left standing.
 
 A finding the run cannot fix is one whose fix falls outside the handoff's scope, contradicts a
 decision the handoff recorded, or needs an answer nobody here can give. Say which. A finding in
-code the pull request's own diff does not change is outside the handoff's scope. Each finding,
-from `code-review` or from a thread, ends with one of the dispositions in the reference's
-"Dispositions" section, applied on the review branch.
+code the pull request's own diff does not change is outside the handoff's scope,
+unless the defect exists only because of something the diff adds: a type, member or code path
+it introduces, or a test it adds that asserts the defect. Each finding, from `code-review` or
+from a thread, ends with one of the dispositions in the reference's "Dispositions" section,
+applied on the review branch.
 
 A finding the run cannot decide is `unresolved`, never dropped. Keep every round's findings,
 with severity and disposition: the Run report names all of them, applied ones included.
