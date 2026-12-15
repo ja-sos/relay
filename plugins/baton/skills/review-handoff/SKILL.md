@@ -102,6 +102,8 @@ These need no confirmation:
 - Dispatching the subagents its review needs - Step 4's claim audit, and a reviewer an
   `agent:` entry in `code-review` names. They read and report; nothing they return reaches the
   tracker or the forge except through a step above.
+- Starting and stopping the processes a run check needs - the application, a browser, a
+  driver - under the backend's `## Run checks` rules, in Step 4 and in its audit.
 
 Everything else is a stop rather than a judgement call:
 
@@ -304,12 +306,28 @@ re-run from `verify`, as `${CLAUDE_PLUGIN_ROOT}/reference/fixing-check-failures.
 what that file makes a stop is one. The push in
 Step 5 never carries a tree these checks did not pass on.
 
+**Run checks.** Once those pass, and only where `defining-backends.md`, `## Run checks`, lets
+this run execute them - its `launcher=` value in the `launchers` list **and** a `run-checks`
+line in the header - run the handoff's whole "Not verified here" list over that same tip: every
+item the handoff wrote, not only those the pull request body still lists. Run them in this
+session, through Claude Code's `run` skill with the section's `driver`, reading the state each
+item names, on the ports `implement-handoff` Step 3 sets out, and stop every process they
+started. An item on a native desktop UI is not run. They are skipped wherever the checks above
+are skipped.
+
+**A run check is not a check failure here either**: a failing or undrivable item never enters
+`fixing-check-failures.md` and never stops the run. Step 5 places each result. An item that
+passed in `implement-handoff` and fails here returns under `## Not verified here` with what this
+run observed.
+
 Then dispatch a fresh subagent with the dispatch tool Step 1 found, and give it the instruction
 to run `baton:claim-audit` - naming the **resolved absolute path** of
 `${CLAUDE_PLUGIN_ROOT}/skills/claim-audit/SKILL.md`, expanded here, since the dispatched agent's
 shell does not carry this session's environment - and every claim Step 5's body will add or
 change: what the fixes do, what the checks returned, each finding left standing and why.
-Carry the provenance rule into the prompt as well.
+Carry the provenance rule into the prompt as well. Each run-check reading is a claim, and the
+auditor takes it again itself, as `implement-handoff` Step 4 sets out; a reading it cannot take
+again is LABELLED unverified.
 
 The audit's verdict decides what the body may say, by the verdict table in `implement-handoff`
 Step 4. A dispatch that fails is a stop.
@@ -348,6 +366,12 @@ narrate the review.
 Carry every issue reference line across unchanged (`defining-backends.md`, `pr-update`): "what
 the diff no longer supports" is about claims, never about these lines. Add each claim Step 4's
 audit labelled under `## Unverified claims`, writing the heading where it is absent.
+
+Where Step 4 ran run checks, place every item of the handoff's "Not verified here" list by
+its result here, as `implement-handoff` Step 5 places them: a reading that passed and survived
+the audit is stated in the body and the item leaves `## Not verified here`; a failing or
+undrivable item stays there, or returns there, with what this run observed. The heading is
+removed where no item stays, and written where one returns to a body without it.
 
 The findings this run left standing - deferred or unresolved, with severity and reason - go in
 the body too, and a standing finding the body already listed leaves it only where a fix here
@@ -427,11 +451,14 @@ that issue's id as `<id>`, the pull request URL as `<pr-url>`, and the same one 
 - that the loop's last fixes went unreviewed, where its last round applied any, and so did any
   file `verify` rewrote in Step 4 and every check fix no later round covered, as
   `fixing-check-failures.md` sets that;
+- whether run checks ran over the tip, and where they did not, why;
 - whether the pull request body carries `## Not verified here` or `## Unverified claims`,
   pointing to each heading present without repeating its entries;
 - after a `keep`, the worktree path and which check failed.
 
-**A Run report from this run never carries `<!-- claude-handoff -->`, not even quoted.**
+**A Run report from this run never carries `<!-- claude-handoff -->`, not even quoted.** It
+opens with the final-report marker for `reviewed`, and a Stopping file with the one for
+`stopped` (`per-issue-calls.md`).
 
 The findings, their dispositions, the thread dispositions, the check failures with their fixes,
 the external review's outcome and the replies posted or failed are required content whatever

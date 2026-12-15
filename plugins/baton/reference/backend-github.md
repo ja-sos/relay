@@ -212,6 +212,8 @@ Each entry takes `<skill>` and `<args>` and appends `launcher=<entry name>`, per
   `baton:<skill>` with `<args>`. No routine takes part: a launch lists, creates, updates and
   fires none, through `RemoteTrigger`, `list_triggers`, `fire_trigger` or any other tool.
 
+  isolation: own-environment
+
   The opening prompt, with `<skill>` and `<args>` filled in:
 
   ```
@@ -267,6 +269,8 @@ Each entry takes `<skill>` and `<args>` and appends `launcher=<entry name>`, per
 
 - **local:** `cd <repo root> && claude --bg "/baton:<skill> <args> launcher=local"`
 
+  isolation: shared-host
+
   The skills create the run's worktree under `.claude/worktrees/`, and an unignored path
   leaves it in `git status`, where an autonomous `git add -A` commits it. Check the repo
   ignores it first:
@@ -292,6 +296,32 @@ Each entry takes `<skill>` and `<args>` and appends `launcher=<entry name>`, per
   read under whatever permissions that machine already gives a session for paths outside the
   checkout; where the harness prompts for them, an unattended run has nobody to answer.
   Settle that access on the machine before pointing a handoff's `assets` line at it.
+
+## Run checks
+
+- **launchers:** `cloud`
+- **driver:** Playwright, for a web app, where it is installed; otherwise whatever Claude Code's
+  `run` skill picks for the project.
+- **shared-host rules:**
+  - Ports come from the handoff's `run-checks` port range where the run uses it, and are free
+    ports otherwise: a port is used only after a check that nothing listens on it.
+  - Before any reading counts, confirm that the app reached serves the run's own worktree - a
+    response that carries something only this worktree's change produces, or a process listing
+    whose working directory is this worktree. A server that failed to bind exits while the port
+    keeps answering from another run's checkout.
+  - A browser starts with a fresh profile in a directory of its own, and with `--no-remote`
+    where the browser takes it, so it never attaches to a browser another run started.
+  - Every process a check starts is stopped before the run moves on, and the run confirms its
+    ports are free again.
+  - A port block is 20 ports wide, starting at 20000: 20000-20019, 20020-20039, and so on. The
+    app's ports and the browser's debugging port all fall inside the run's block.
+
+`launchers` is `cloud` alone, so a `local` run - and a run started by hand, which reads as
+`launcher=local` - checks nothing until a project adds `local` to its own `## Run checks`.
+`defining-backends.md` says what each entry governs.
+
+`driver` matches what the cloud environment carries: Chromium and a matching Playwright come
+pre-installed there.
 
 ## Workflow
 

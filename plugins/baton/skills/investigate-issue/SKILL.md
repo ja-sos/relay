@@ -249,13 +249,47 @@ and no launch, so every layer has to be started by hand, in order. Say that befo
 answer. Step 7 then starts the bottom layer through the entry already chosen, and asks
 nothing further.
 
+### Run checks
+
+A handoff whose "Not verified here" items a run could check (`write-handoff` Step 3) carries a
+`run-checks` line naming the launcher that will check them, so **for such a handoff, ask which
+launcher here**, before writing it, as a stack does above. One question settles both where a
+handoff is a stack layer too. An item on a native desktop UI is not one a run could check.
+
+Before taking the answer, report the backend's `## Run checks` `launchers` list
+(`defining-backends.md`), and say that an answer outside it means no `run-checks` line: every
+item then stays under `## Not verified here` for a person.
+
+Then, by the chosen entry's `isolation` line:
+
+- **`own-environment`:** write `run-checks: <entry>` with no port range. Nothing below runs.
+- **`shared-host`:** find what else is live on that host, and assign a port block:
+  1. Run `list-open`, then `view` on each open issue, and read every handoff it carries - the
+     comments holding the handoff marker. A handoff is **live** where its header carries a
+     `run-checks` line and no later comment on that issue opens with the final-report marker
+     `<!-- claude-run-report:` (`per-issue-calls.md`). A live handoff holds the port range on
+     its line, waiting or running alike.
+  2. Run `claude agents --json` on the machine the runs will use. Its elements carry no prompt,
+     so no handoff locator: a session whose `cwd` lies under `.claude/worktrees/<issue>-<6 hex>`
+     names its primary issue, and a live session for an issue whose handoff holds no block
+     still marks that host as busy. Where the output carries no `cwd` for a `--bg` session, say
+     so in the report rather than reading the gap as an idle host.
+  3. Assign the lowest port block, in the `## Run checks` `shared-host rules` sizes, that no
+     live handoff holds, and write `run-checks: <entry> <first>-<last>`. Or, where `launchers`
+     lists an `own-environment` entry, offer it instead and take the answer.
+
+The investigation cannot see a run started later by hand, so the block is a reservation among
+handoffs, not a guarantee: the shared-host rules still bind every run.
+
+Step 7 then launches through the entry chosen here and asks nothing further.
+
 ## Step 7 - Launch
 
 Implementation belongs in its own session against its own checkout. Ask which of the
 backend's `## Launcher` entries to use, and start only what the answer names. Report what
 each would do and create nothing when the answer is none of them. Where Step 6 posted a
-stack, that question was already asked and answered there; use that answer and ask again for
-nothing.
+stack, or a handoff with run checks, that question was already asked and answered there; use
+that answer and ask again for nothing.
 
 The entry takes `<skill>` and `<args>`: launch `implement-handoff`, with the locator Step 6
 returned as `<args>`. The run launches its reviewer through the same entry

@@ -109,14 +109,15 @@ closes: <yes or no, one value per issue in the same order>
 branch: <branch the work belongs on>
 ```
 
-Four optional lines may follow them inside that same block, each written only where it has a
+Five optional lines may follow them inside that same block, each written only where it has a
 value. Their padding is cosmetic - a header is read by line name, not by column:
 
 ```
-category: <the issue's label matching a row of the backend's ## Categories table>
-pr-base:  <the branch the pull request opens against>
-next:     <a ## Launcher entry name> <the locator of the layer above>
-assets:   <path> [<path> ...]
+category:   <the issue's label matching a row of the backend's ## Categories table>
+pr-base:    <the branch the pull request opens against>
+next:       <a ## Launcher entry name> <the locator of the layer above>
+assets:     <path> [<path> ...]
+run-checks: <a ## Launcher entry name> [<first port>-<last port>]
 ```
 
 `base` must already be on `origin`. Run the check in the clone of the repository the `repo` line names:
@@ -207,6 +208,15 @@ handoffs of the same investigation are unaffected. Check `root` before any path.
 Assets are read-only to the run (`reference/handoff-assets.md`, "May not do"). Name
 what the run should read out of an asset, never what it should do to it.
 
+`run-checks` lets the implementation and review runs check the body's "Not verified here"
+items against a running application themselves (`defining-backends.md`, `## Run checks`).
+Write it only where `investigate-issue` Step 6 chose a launcher for it, and only where that
+launcher is in the backend's `## Run checks` `launchers` list - a run under any other launcher
+checks nothing, and the line would promise what no run does. Its first value is that launcher's
+name. A port range follows only where that launcher's `isolation` is `shared-host`: the block
+`investigate-issue` assigned, written as `20020-20039`. An `own-environment` launcher takes no
+range. Omit the line wherever the body has no "Not verified here" section.
+
 ## Step 3 - Body
 
 Write the body under `baton:write-deliverables`, as a **Handoff / context note**.
@@ -248,9 +258,17 @@ it, which is read by the issue's participants and states no criteria:
 3. **Commands** that prove those criteria. Every one is headless. Name the output that counts as a pass beside each.
 4. **Not verified here**, listing anything needing eyes on a running application: the
    screen, the control, and the expected result, for the reviewer who can open them
-   (`implement-handoff` Step 5 copies it into the pull request body). Write it only where the
+   (`implement-handoff` Step 5 carries it into the pull request body). Write it only where the
    change has something to check in a running application, and leave the section out where
    it has nothing.
+
+   **Each item names the state a program can read to confirm it**: "`#count` reads 1 after one
+   click on Add", not "the counter works". A run that checks the item reads that state, and a
+   reviewer who opens the app looks for it. A screenshot is not a reading.
+
+   An item on a native desktop UI stays for a person whatever the header carries: driving one
+   means taking over the person's own desktop, which an unattended run must not do. Say so
+   beside the item.
 
 The first three are must-include for every implementation handoff, and the fourth for one
 whose change has something to check in a running application. They sit alongside the four

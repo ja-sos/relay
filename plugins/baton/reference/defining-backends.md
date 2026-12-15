@@ -38,6 +38,7 @@ unattended run must use goes in `.claude/baton.md`.
 | `## Forge` | checkout verification, pull requests, stack registration, closing keywords, the issues a pull request names |
 | `## Review` | collecting review feedback on a pull request, and answering it |
 | `## Launcher` | how an implementation run, and the review of its pull request, are started |
+| `## Run checks` | which launchers' runs check a running application themselves, the driver they use, and the rules that keep runs sharing one host apart |
 | `## Workflow` | the steps the skills run around the work: posting and finding handoffs, reviewing, publishing |
 | `## Repositories` | local paths of the repositories one change spans. Optional |
 | `## Assets` | the local root of the one folder outside every repository that a handoff's `assets` line names paths under. Optional |
@@ -57,6 +58,46 @@ Entries also run unasked inside unattended runs (`implement-handoff` Step 6, `re
 Step 6), so each must be runnable there - see **Tools an unattended run needs**. An entry's
 notes say what a session needs to launch through it, and how to check that without launching;
 the skills run that check at Step 1.
+
+Each entry's notes also carry one `isolation` line:
+
+- `isolation: own-environment` - every session the entry starts gets a machine or container of
+  its own, so no two runs contend for its ports, browser debugging ports or local services.
+- `isolation: shared-host` - sessions the entry starts can run side by side on one machine.
+
+**An entry that carries neither line counts as `shared-host`.** A backend restating
+`## Launcher` from before this line existed therefore runs every shared-host rule under
+`## Run checks` until it declares `own-environment`.
+
+`## Run checks` decides whether an unattended run checks the items of a handoff's "Not
+verified here" list against a running application, and how. It holds three entries, all values
+the skills read rather than commands they run:
+
+- **launchers:** the `## Launcher` entries whose runs execute run checks. **It is a gate, not a
+  preference.** A run executes run checks only where its `launcher=` value is in this list
+  **and** the handoff carries a `run-checks` header line (`write-handoff` Step 2). Otherwise
+  every item stays under `## Not verified here` for a person. A run started by hand reads as
+  `launcher=local`, so under a list without `local` it runs none.
+- **driver:** what drives the application - a browser automation library for a web app, say -
+  and what the run falls back to where that is absent.
+- **shared-host rules:** how a run keeps clear of other runs on one host: which ports it may
+  use, how it confirms the app it reached serves its own worktree, how a browser is started
+  clean, and that every process a check starts is stopped. They also fix the width and start of
+  the port blocks `investigate-issue` assigns. They bind every run whose launcher is
+  `shared-host`. A run under an `own-environment` launcher still stops every process its checks
+  started.
+
+A run whose `launcher=` is listed but differs from the launcher its handoff's `run-checks` line
+names ignores that line's port range. Under a `shared-host` launcher it picks free ports by the
+shared-host rules; `investigate-issue` cannot see a run started later by hand, so those rules
+hold at run time whatever the investigation assigned.
+
+Run checks are no check failure. An item that fails, or that the run cannot drive, stays under
+`## Not verified here` with what the run observed, and never enters `fixing-check-failures.md`.
+
+A project overrides the section in its committed `.claude/baton.md`, restating all three
+entries: the section is replaced wholesale (`## Where overrides live`), and a backend an
+unattended run must use belongs in the committed file.
 
 `## Repositories` is optional, as `## Workflow` is. It maps
 each repository a change spans to an absolute local path:

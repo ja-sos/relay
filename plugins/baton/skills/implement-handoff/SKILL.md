@@ -83,9 +83,11 @@ These need no confirmation:
   names**, one call per issue.
 - The `## Launcher` entry `launcher=` names, run once at Step 6 to start
   `/baton:review-handoff <locator> <pr-url>` on the pull request Step 5 opened.
-- Dispatching the subagents this run needs - Step 4's claim audit, and that same audit over
-  Step 2's no-change evidence. They read and report; nothing they return reaches the tracker
-  or the forge except through a step above.
+- Dispatching the subagents this run needs - Step 3's run-check subagent, Step 4's claim
+  audit, and that same audit over Step 2's no-change evidence. They read and report; nothing
+  they return reaches the tracker or the forge except through a step above.
+- Starting and stopping the processes a run check needs - the application, a browser, a
+  driver - under the backend's `## Run checks` rules, in Step 3 and in Step 4's audit.
 - Deviating from the handoff's approach where the code contradicts it, so long as Step 5's
   body names the deviation.
 
@@ -256,7 +258,8 @@ two readings failed. What the directory holds **now** decides nothing: the hando
 ran in there, and their artifacts are this exit's to discard.
 
 **Then the report**, one file written on `baton:write-deliverables`' short path as a **Run
-report**. **It never carries the handoff marker, not even quoted.** It carries the evidence:
+report**. **It never carries the handoff marker, not even quoted.** It opens with the
+final-report marker for `stopped` (`per-issue-calls.md`). It carries the evidence:
 the checked commit, as `Checked at <sha>`, then each acceptance criterion with the `file:line`
 at that commit that satisfies it, each command the handoff names with its one-line result, and,
 where `git log -S` or `git blame` names it, the commit that introduced the satisfying code.
@@ -312,6 +315,35 @@ stop is one. Nothing is committed until both pass.
 A handoff naming neither is run with `verify` alone. A handoff naming one and not the other
 runs what it names; Step 5's body records which of the two the run had.
 
+### Run checks
+
+Where the handoff has a "Not verified here" list, run checks follow once both checks above
+pass - but only where `defining-backends.md`, `## Run checks`, lets this run execute them: its
+`launcher=` value is in the backend's `## Run checks` `launchers` list **and** the header
+carries a `run-checks` line. Otherwise skip this subsection; every item stays for a person.
+
+Dispatch a fresh subagent with the dispatch tool Step 2 found - one whose context did not write
+this code, as Step 4's is - and give it:
+
+- the worktree's absolute path, and the handoff's "Not verified here" items, each as written;
+- the loaded `## Run checks` section, whole, and the `isolation` line of the `## Launcher`
+  entry `launcher=` names;
+- the ports to use: the `run-checks` line's range where that line names this run's launcher,
+  and free ports picked by the shared-host rules where it names another (`defining-backends.md`
+  says why);
+- the instruction to drive each item through Claude Code's `run` skill with the `driver` the
+  section names, to read the state the item names rather than describe a screenshot, and to
+  stop every process it started before it returns;
+- the instruction to report each item as PASSED, FAILED or NOT RUN, with the reading it took -
+  the command or script and its output - or, for NOT RUN, why the item could not be driven.
+
+An item on a native desktop UI is not given to the subagent: it stays for a person.
+
+**A run check is not a check failure.** A FAILED or NOT RUN item never enters
+`fixing-check-failures.md`, spends no fix attempt, never stops the run and never holds back the
+commit. Step 5 places each result. A dispatch that fails here is reported in the body and the
+Run report and leaves every item for a person; it is no stop either.
+
 ## Step 4 - Claim audit
 
 Before the push, dispatch a fresh subagent with the dispatch tool Step 2 found - one whose
@@ -323,6 +355,11 @@ context did not write this code - and give it:
 - every claim the run intends to make, quoted as it will appear in the body: the handoff's
   commands and `verify` with their results, what the change covers and what it leaves alone,
   and each deviation and its evidence.
+
+Each reading Step 3's run checks reported is a claim too, and gets no exemption. `claim-audit`
+accepts only evidence from its own session, so tell the auditor to **take each reading again
+itself**, under the same `## Run checks` rules and on the same ports, and to stop every process
+it started. A reading the auditor cannot take again is LABELLED unverified.
 
 The audit's verdict on each claim decides what the body may say:
 
@@ -345,15 +382,21 @@ Write the body on `baton:write-deliverables`' short path, as a **PR description*
 in the scratchpad directory. Beside the issue references below, three things the run knows and
 a reviewer cannot recover go in it:
 
-- The handoff's "Not verified here" list where it carries one, copied as it stands under
-  the body's `## Not verified here` heading. That heading holds the handoff's list alone.
+- The handoff's "Not verified here" list where it carries one, placed by what Step 3's run
+  checks found. An item whose reading passed and survived Step 4's audit leaves
+  `## Not verified here`, and the body states its reading - what was read and what it showed.
+  Every other item stays under `## Not verified here` as the handoff wrote it: one that failed
+  or could not be driven with what the run observed beside it, and one no run check reached -
+  checks that did not run, a native desktop UI - as it stands. That heading holds only the
+  handoff's items.
 - Every claim Step 4's audit labelled unverified, placed as its verdict table sets.
 - What Step 3 had to check against: the handoff's acceptance criteria and the commands
   that prove them, with each criterion no test covers named as such, or - where it named
   neither - a sentence saying so, and that `verify` alone checked the change.
 
 The body states each audited claim in the form Step 4's verdict table gives it. Neither heading
-is written without its source: `## Not verified here` only where the handoff carries its list,
+is written without its source: `## Not verified here` only where at least one of the handoff's
+items stays there,
 `## Unverified claims` only where the audit labelled at least one claim.
 
 The body carries one issue reference line per issue the header names, in header order, each
@@ -416,6 +459,8 @@ with that issue's id, the pull request URL from Step 5, and the same one file wr
   records them;
 - the reviewer launch: the entry run and what it returned, or which of the two checks above
   held it back;
+- whether Step 3's run checks ran, and where they did not, which of the two conditions held
+  them back;
 - after a `keep`, the worktree path `.claude/worktrees/<name>` and which of the two checks
   failed.
 
@@ -440,7 +485,8 @@ Both files are written on `baton:write-deliverables`' short path as a **Run repo
 
 Either file also names each check failure Step 3 hit and each fix attempt made so far, as
 `fixing-check-failures.md` records them - required content whatever contract **Run report**
-resolves to.
+resolves to. Either file opens with the final-report marker for `stopped`
+(`per-issue-calls.md`).
 
 Either shape runs `stopped` on each issue the header names, as `per-issue-calls.md` walks it,
 with its exceptions for a stop inside the `published` sequence and for a stop before the
