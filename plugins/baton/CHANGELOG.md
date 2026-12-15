@@ -21,8 +21,8 @@ written for an earlier version has to account for. Newest first.
   `own-environment`. A project that wants `local` runs to check items restates `## Run checks`
   whole, with `local` in `launchers`.
 - Every Run report sent through `reviewed` or `stopped`, the no-change exit's included, opens
-  with `<!-- claude-run-report: reviewed -->` or `<!-- claude-run-report: stopped -->`
-  (`per-issue-calls.md`). `investigate-issue` uses it to tell a finished handoff from a live one
+  with `<!-- claude-run-report: reviewed -->` or `<!-- claude-run-report: stopped -->`, followed
+  by the handoff locator the run opened with (`per-issue-calls.md`). `investigate-issue` uses it to tell a finished handoff from a live one
   when assigning port blocks. Reports posted before 0.3.13 carry no marker.
 - "Not verified here" items now name the state a program can read to confirm them, and an item
   on a native desktop UI stays for a person.

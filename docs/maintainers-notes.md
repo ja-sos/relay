@@ -419,7 +419,7 @@ Every handoff but the last gets `closes: no` so the issue stays open while work 
 The launcher for a handoff with run checks is asked before writing, because the `run-checks`
 line names it and a port block depends on it, as a stack's `next` lines do.
 
-A handoff counts as live until a comment opening with `claude-run-report` follows it, because
+A handoff counts as live until a comment opening with `claude-run-report` names its locator, because
 the shipped `started` is `none` and nothing else tells a finished handoff from a waiting or
 running one; a waiting handoff will need its ports as surely as a running one. Old reports carry
 no marker, which is harmless: only handoffs carrying a `run-checks` line are counted, and none
@@ -1018,9 +1018,15 @@ hand.
 
 Final reports carry the `claude-run-report` marker because `investigate-issue` must tell a
 finished handoff from a live one, and recognising those reports by their wording was ruled out:
-wording moves with every edit to a Run report's contract. `published` carries none because a
-`reviewed` or a `stopped` always follows it. The no-change exit is marked because it finishes
-its handoff too.
+wording moves with every edit to a Run report's contract. `published` carries none because the
+handoff is not finished there: a reviewer is yet to run, and where `implement-handoff` Step 6
+held the launch back or it failed, the handoff stays live until a person runs `review-handoff`.
+The no-change exit is marked because it finishes its handoff too.
+
+The report names its handoff locator on the line after the marker because one issue can carry
+several handoffs - the layers of a stack, or a fresh handoff after a re-investigation. A marker
+that named only the operation would let a report on one of them finish every handoff posted
+before it, and hand a still-waiting layer's port block to a new run.
 
 ## reference/stacked-handoff.md
 
