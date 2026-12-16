@@ -16,11 +16,14 @@ written for an earlier version has to account for. Newest first.
 - A `## Launcher` restated in `.claude/baton.md` or `~/.claude/baton.md` launches with no mode
   until the shipped entries are copied in again.
 - `backend-github-gh.md`: every entry built on GraphQL - `gh` porcelain and `gh api graphql` -
-  falls back to `gh api` REST calls printing the same answer, so a session that refuses
-  GraphQL, as every cloud session does, runs the entry instead of stopping on it.
-  `pr-view` now also prints `state` and `headRepositoryOwner`, and `pr-update` names the pull
-  request by `<id>` rather than the current branch. A `## Tracker`, `## Forge` or `## Review`
-  restated from the earlier gh entries has no fallback until it is copied in again.
+  falls back to `gh api` REST calls where GraphQL is refused, as every cloud session refuses
+  it, and fails with the first command's error on any other failure. `view` now prints the
+  issue as well as its comments, `pr-view` also prints `state` and `headRepositoryOwner`, and
+  `pr-update` names the pull request by `<id>` rather than the current branch. A `## Tracker`,
+  `## Forge` or `## Review` restated from the earlier gh entries has none of this until it is
+  copied in again.
+- `address-review` counts a review thread whose `isResolved` is `null` as unresolved. The
+  `gh` backend's REST fallback reports every thread that way.
 
 ## 0.3.13
 

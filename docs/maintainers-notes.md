@@ -920,7 +920,7 @@ GitHub documents the cross-repository form `<owner>/<repo>#<id>` for closing key
 
 The `cloud` launcher passes the launching session's model, as `create_session`'s `model` or `claude --cloud`'s `--model`, because an investigation formed under one model does not hand its plan to a weaker one.
 
-Every launcher starts its run in `auto`, because `auto` runs tool calls without a permission prompt while an automated check reviews each one.
+Every launcher asks for `auto` for its run, because `auto` runs tool calls without a permission prompt while an automated check reviews each one.
 
 The `create_session` route stops in a session running in neither `auto` nor `bypassPermissions` because `create_session`'s schema, as #80 quotes it, says the mode "Cannot be more permissive than the calling session's mode". Launching anyway would start a run that is not in `auto`.
 
@@ -966,7 +966,9 @@ whole branch.
 
 Each GraphQL-backed entry carries its REST fallback inside the entry, after `||`, because cloud sessions refuse GraphQL and `gh` porcelain while `gh api` on REST paths works. With the fallback left to the session, some cloud runs improvised REST calls and others stopped on the refusal, as the skills' stop rule requires; an entry that falls back itself makes both behave the same.
 
-The porcelain command stays first so a session where GraphQL works keeps the output it always had. The REST branch prints the same fields, so no caller tells the branches apart.
+The porcelain command stays first so a session where GraphQL works keeps the output it always had.
+
+The fallback runs only where the first command's stderr carries the refusal because the refusal is the one failure REST gets around. Any other failure, such as a label the repository lacks, keeps the error the first command gave instead of passing the call to a different endpoint.
 
 The REST branches page with `page=N` because the cloud environment's guidance says `--paginate` can stop after the first page without an error. A probe in a cloud session on 2026-12-16 did not reproduce that: `--paginate` returned every page.
 
@@ -980,6 +982,10 @@ The `post-handoff` locator is not re-derived by listing an issue's comments beca
 
 `list-mine` carries `--search "sort:created-asc"` because `gh issue list` defaults to newest first, and `list-mine` returns pick order, oldest first.
 
+`list-open`'s REST branch counts the issues it prints toward 500, not the pages it reads, because the `issues` path returns pull requests too, which the list drops.
+
+`view` runs `gh issue view` without and then with `--comments` because, piped, `--comments` prints the comments alone (`gh issue view --help`).
+
 ### Forge
 
 `--base "<pr-base>"` is always passed because `<pr-base>` is never empty (`defining-backends.md`).
@@ -988,11 +994,13 @@ The label is a separate command so the URL is in hand before anything can fail o
 
 `--draft` is unconditional for the reason this file gives under `implement-handoff` Step 5.
 
+`pr-view`'s fallback repeats the MCP route's second pass for the reason this file gives under `backend-github.md`, Forge.
+
 ### Review
 
 `pr-comments` uses the `issues` path because every pull request is also an issue - it is the only endpoint returning top-level notes that belong to no review.
 
-`review-threads` reads GraphQL first because `isResolved` has no REST equivalent, and falls back to REST review comments because no caller filters on resolved state.
+`review-threads` reads GraphQL first because `isResolved` has no REST equivalent. Its REST fallback sets `isResolved` to `null`, and `address-review` counts a `null` as unresolved because a resolved thread shown as a row costs the user one dismissal, while an unresolved one left out goes unanswered.
 
 ## reference/reviewing-run-output.md
 
