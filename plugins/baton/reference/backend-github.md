@@ -235,6 +235,7 @@ Each entry takes `<skill>` and `<args>` and appends `launcher=<entry name>`, per
     ```json
     {"source_url": "https://github.com/<owner>/<repo>",
      "model": "<the model this session is running>",
+     "permission_mode": "auto",
      "title": "<implement or review> <owner>/<repo>",
      "prompt": "<the opening prompt above>"}
     ```
@@ -246,7 +247,7 @@ Each entry takes `<skill>` and `<args>` and appends `launcher=<entry name>`, per
     ```
     cat > <scratch dir>/launch.sh <<'LAUNCH'
     #!/bin/sh
-    cd <repo root> && claude --cloud '<the opening prompt above>' --model <the model this session is running>
+    cd <repo root> && claude --cloud '<the opening prompt above>' --model <the model this session is running> --permission-mode auto
     LAUNCH
     chmod +x <scratch dir>/launch.sh
     timeout 90 script -qec <scratch dir>/launch.sh /dev/null
@@ -262,12 +263,21 @@ Each entry takes `<skill>` and `<args>` and appends `launcher=<entry name>`, per
   A session can launch through this entry where it carries `create_session`, loaded or found
   by `ToolSearch`, or where `command -v claude` succeeds. Step 1 of `implement-handoff`, and of
   `review-handoff` where the header carries `next`, checks that and stops where neither holds.
+
+  Every route asks for `auto`. Whether `claude --cloud` starts its session in the mode
+  `--permission-mode` names has not been observed. `create_session` cannot give the new session a mode
+  more permissive than the launching session's own, so a session that carries `create_session`
+  and runs in neither `auto` nor `bypassPermissions` cannot launch through this entry, and
+  neither can one that cannot tell its mode. A session in `auto` carries an "Auto mode" system
+  reminder in its context. The same Step 1 checks stop on either case, and the launch does not
+  fall back to `claude --cloud`.
+
   A launch that fails is reported, naming both tools, and is never retried through a routine.
 
   **A handoff with an `assets` line stops under this entry** (`implement-handoff` Step 1);
   launch it with `local`.
 
-- **local:** `cd <repo root> && claude --bg "/baton:<skill> <args> launcher=local"`
+- **local:** `cd <repo root> && claude --bg --permission-mode auto "/baton:<skill> <args> launcher=local"`
 
   isolation: shared-host
 

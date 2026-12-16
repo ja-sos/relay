@@ -3,6 +3,28 @@
 What changed in each baton version that a backend file, a restated section or a handoff
 written for an earlier version has to account for. Newest first.
 
+## 0.3.14
+
+- Every shipped `## Launcher` entry asks for `auto` for the run it starts: `cloud` sends
+  `"permission_mode": "auto"` to `create_session` and passes `--permission-mode auto` to
+  `claude --cloud`, and `local` passes `--permission-mode auto` to `claude --bg`.
+- A session that carries `create_session` and runs in neither `auto` nor `bypassPermissions`,
+  or cannot tell its mode, stops at the launch check instead of launching through `cloud`, with
+  no fallback to `claude --cloud`. The check runs at `implement-handoff` Step 1, at
+  `review-handoff` Step 1 where the header carries `next`, and now at `investigate-issue`
+  Step 7 before it launches.
+- A `## Launcher` restated in `.claude/baton.md` or `~/.claude/baton.md` launches with no mode
+  until the shipped entries are copied in again.
+- `backend-github-gh.md`: every entry built on GraphQL - `gh` porcelain and `gh api graphql` -
+  falls back to `gh api` REST calls where GraphQL is refused, as every cloud session refuses
+  it, and fails with the first command's error on any other failure. `view` now prints the
+  issue as well as its comments, `pr-view` also prints `state` and `headRepositoryOwner`, and
+  `pr-update` names the pull request by `<id>` rather than the current branch. A `## Tracker`,
+  `## Forge` or `## Review` restated from the earlier gh entries has none of this until it is
+  copied in again.
+- `address-review` counts a review thread whose `isResolved` is `null` as unresolved. The
+  `gh` backend's REST fallback reports every thread that way.
+
 ## 0.3.13
 
 - Unattended runs can check a handoff's "Not verified here" items against a running

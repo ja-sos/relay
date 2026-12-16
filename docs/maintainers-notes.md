@@ -920,6 +920,12 @@ GitHub documents the cross-repository form `<owner>/<repo>#<id>` for closing key
 
 The `cloud` launcher passes the launching session's model, as `create_session`'s `model` or `claude --cloud`'s `--model`, because an investigation formed under one model does not hand its plan to a weaker one.
 
+Every launcher asks for `auto` for its run, because `auto` runs tool calls without a permission prompt while an automated check reviews each one.
+
+The `create_session` route stops in a session running in neither `auto` nor `bypassPermissions` because `create_session`'s schema, as #80 quotes it, says the mode "Cannot be more permissive than the calling session's mode". Launching anyway would start a run that is not in `auto`.
+
+The mode is a literal in each entry, not a setting, because a setting would have to refuse `plan`, which, as #80 quotes the `create_session` schema, "BLOCKS waiting for human approval via the claude.ai/code web UI".
+
 The `local` launcher's ignore check takes the same root because the worktree Step 2 creates lands in the repository being launched rather than this one.
 
 `--bg` and `--print` conflict because `--print` leaves no session for `claude attach <id>` to open.
@@ -956,6 +962,16 @@ whole branch.
 
 ## reference/backend-github-gh.md
 
+### REST fallback
+
+Each GraphQL-backed entry carries its REST fallback inside the entry, after `||`, because cloud sessions refuse GraphQL and `gh` porcelain while `gh api` on REST paths works. With the fallback left to the session, some cloud runs improvised REST calls and others stopped on the refusal, as the skills' stop rule requires; an entry that falls back itself makes both behave the same.
+
+The porcelain command stays first so a session where GraphQL works keeps the output it always had.
+
+The fallback runs only where the first command's stderr carries the refusal because the refusal is the one failure REST gets around. Any other failure, such as a label the repository lacks, keeps the error the first command gave instead of passing the call to a different endpoint.
+
+The REST branches page with `page=N` because the cloud environment's guidance says `--paginate` can stop after the first page without an error. A probe in a cloud session on 2026-12-16 did not reproduce that: `--paginate` returned every page.
+
 ### Tracker
 
 `view`, `comment`, `close-fixed` and `close-invalid` pass `-R` because they address the issue's repository, which may not be the checkout's (`defining-backends.md`).
@@ -966,6 +982,10 @@ The `post-handoff` locator is not re-derived by listing an issue's comments beca
 
 `list-mine` carries `--search "sort:created-asc"` because `gh issue list` defaults to newest first, and `list-mine` returns pick order, oldest first.
 
+`list-open`'s REST branch counts the issues it prints toward 500, not the pages it reads, because the `issues` path returns pull requests too, which the list drops.
+
+`view` runs `gh issue view` without and then with `--comments` because, piped, `--comments` prints the comments alone (`gh issue view --help`).
+
 ### Forge
 
 `--base "<pr-base>"` is always passed because `<pr-base>` is never empty (`defining-backends.md`).
@@ -974,11 +994,13 @@ The label is a separate command so the URL is in hand before anything can fail o
 
 `--draft` is unconditional for the reason this file gives under `implement-handoff` Step 5.
 
+`pr-view`'s fallback repeats the MCP route's second pass for the reason this file gives under `backend-github.md`, Forge.
+
 ### Review
 
 `pr-comments` uses the `issues` path because every pull request is also an issue - it is the only endpoint returning top-level notes that belong to no review.
 
-`review-threads` needs GraphQL because `isResolved` has no REST equivalent.
+`review-threads` reads GraphQL first because `isResolved` has no REST equivalent. Its REST fallback sets `isResolved` to `null`, and `address-review` counts a `null` as unresolved because a resolved thread shown as a row costs the user one dismissal, while an unresolved one left out goes unanswered.
 
 ## reference/reviewing-run-output.md
 

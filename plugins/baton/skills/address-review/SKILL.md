@@ -100,7 +100,9 @@ row, recorded with the surface it came from.
 
 The inventory holds exactly the actionable candidates: every distinct ask from a person, and
 every unresolved inline finding. Resolved threads are context for judging related rows, never
-rows themselves, and nothing in them is owed an action or a reply.
+rows themselves, and nothing in them is owed an action or a reply. A thread whose `isResolved`
+is `null` - a backend that cannot report resolved state - counts as unresolved, and its row
+says its resolved state is unknown.
 
 Rule on each row against the spec first, and the code second. Within the spec the routed
 documents come first, then the issue the pull request delivers and the handoff it was built

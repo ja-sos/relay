@@ -302,6 +302,11 @@ The entry takes `<skill>` and `<args>`: launch `implement-handoff`, with the loc
 returned as `<args>`. The run launches its reviewer through the same entry
 (`defining-backends.md` `## Sections`), so the answer also chooses where the reviewer runs.
 
+**Run the chosen entry's launch check before launching.** That is the read-only check the
+entry's notes give, the one `implement-handoff` Step 1 runs. Where it fails - for `cloud`, a
+session carrying `create_session` that runs in neither `auto` nor `bypassPermissions`, or
+cannot tell its mode - report the failure and launch nothing.
+
 **A handoff carrying `assets` cannot run under `cloud`** (`backend-github.md` `## Launcher`),
 and the report says so. Report `local` as the shipped entry that resolves those paths, name any
 entry of the project's own that starts the run on a machine defining the root, and where the
