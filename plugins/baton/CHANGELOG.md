@@ -3,6 +3,30 @@
 What changed in each baton version that a backend file, a restated section or a handoff
 written for an earlier version has to account for. Newest first.
 
+## 0.3.13
+
+- Unattended runs can check a handoff's "Not verified here" items against a running
+  application. A new `## Run checks` backend section names the launchers whose runs do so
+  (`launchers`, shipped as `cloud`), the `driver`, and the `shared-host rules`, with port blocks
+  20 ports wide from 20000. A run executes run checks only where its `launcher=` is listed and
+  the handoff carries the new optional `run-checks: <launcher> [<port range>]` header line.
+  `implement-handoff` Step 3 runs them in a fresh subagent and `review-handoff` Step 4 reruns the
+  whole list; a passing item leaves `## Not verified here` with its reading, and a failing one
+  stays with what the run observed. A failing item never enters `fixing-check-failures.md`. The
+  claim audit takes each reading again itself, and `claim-audit` classes a run-check claim
+  OBSERVED only on a state read from its own session (#78).
+- **Backend owners:** each `## Launcher` entry now declares `isolation: own-environment` or
+  `isolation: shared-host`. A restated `## Launcher` with no `isolation` line counts as
+  `shared-host`, so its entries run every shared-host rule until they declare
+  `own-environment`. A project that wants `local` runs to check items restates `## Run checks`
+  whole, with `local` in `launchers`.
+- Every Run report sent through `reviewed` or `stopped`, the no-change exit's included, opens
+  with `<!-- claude-run-report: reviewed -->` or `<!-- claude-run-report: stopped -->`, followed
+  by the handoff locator the run opened with (`per-issue-calls.md`). `investigate-issue` uses it to tell a finished handoff from a live one
+  when assigning port blocks. Reports posted before 0.3.13 carry no marker.
+- "Not verified here" items now name the state a program can read to confirm them, and an item
+  on a native desktop UI stays for a person.
+
 ## 0.3.12
 
 - `self-review` Step 2 adds a fourth scope test: a finding is within the handoff's scope

@@ -39,7 +39,12 @@ A claim is **not** OBSERVED when:
   OBSERVED, the behaviour is INFERRED at best;
 - its evidence is absence: "nothing appeared in my context" observes your context, not the system;
 - it "matches the existing entries" - existing style is evidence of style, not of working;
-- its support is a causal story, however fluent. A mechanism narrative with no citation is RECALLED.
+- its support is a causal story, however fluent. A mechanism narrative with no citation is RECALLED;
+- it is a run-check claim - what a running application does, as the backend's `## Run checks`
+  section governs - whose evidence is not a state read taken in THIS session: the command or
+  script that read the state, and its output. A description of a screenshot is not one, from
+  this session or any other; a screenshot can show a control unobstructed while clicks on it
+  land on something else.
 
 ## Step 3 - Sentence
 

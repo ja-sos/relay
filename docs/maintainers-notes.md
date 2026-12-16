@@ -42,6 +42,9 @@ them are that instruction.
 Every pull request this skill opens gets a `review-handoff` review, so the skill's invocation is
 the authorization to launch it.
 
+A run check starts an application and a browser with nobody present to approve them, so the run
+starts and stops those processes, and dispatches the subagent that drives them, unasked (#78).
+
 The may-not list holds actions an unattended run cannot obtain the ask that would authorize.
 
 ### Step 1 - Load
@@ -139,6 +142,27 @@ project writes as `none`.
 A pull request naming its deviation from the handoff is worth more than a stop naming the
 problem: the deviation gets reviewed, the stop waits for someone to look.
 
+### Step 3 - Test and verify, Run checks
+
+Run checks exist because the issue's probe (#78) showed `run` driving a web app unattended
+under both shipped launchers: a run can read most "Not verified here" items itself instead of
+leaving them all for a person.
+
+A failing run check is not a check failure under `fixing-check-failures.md` because the repo
+owner rejected that: it spends fix attempts and stops the run over an item the handoff only
+asked someone to look at (#78, Constraints).
+
+The checks run in a fresh subagent because the session that wrote the code is the one most
+likely to read the result it expects. The checks run after the handoff's commands and `verify`
+so a tree those already reject is never driven.
+
+A native desktop UI stays for a person because driving one means computer use on the person's
+own desktop, which an unattended run must not take over.
+
+The subagent reports the ports it used because, where it picked free ports, no other context
+knows them, and Step 4's auditor takes each reading again on those ports (#78, handoff
+Decision 3).
+
 ### Step 4 - Claim audit
 
 The run wrote the code, so it is the worst-placed context to judge its own claims; a fresh
@@ -151,6 +175,10 @@ audit runs without its checklist.
 
 Step 2 has already established the dispatch tool exists, so a failure at Step 4 is the dispatch
 and not the launcher. An unaudited claim is what the step exists to keep out of the pull request.
+
+Run-check readings get no exemption because `claim-audit` accepts only evidence from its own
+session, so the auditor takes each reading again itself. Letting the session that ran the
+checks audit its own readings was ruled out (#78).
 
 ### Step 5 - Pull request
 
@@ -172,6 +200,13 @@ the pull request is valid without it, and the ticket never moves.
 
 A failed later call in `pr-create` is a stop after Step 5 because, taken for a stop before Step
 5, it leaves an open pull request the issue never hears of.
+
+A passing item leaves `## Not verified here` because that heading is what a person still has
+to do; a passing reading stated in the body is evidence they can read instead.
+
+An item whose passing reading the audit did not accept stays beside the audit's verdict and
+reading, never Step 3's, because Step 3's is the reading the audit rejected. The reading sits
+only beside its item, not also under `## Unverified claims`, so the body lists it once.
 
 ### Step 6 - Report
 
@@ -240,6 +275,9 @@ would answer that person on the developer's behalf, with text nobody approved (#
 no `## Workflow` switch for the replies: `request-reviewer` already ships as `none`, and with
 `none` there is nobody to answer, so a second switch would gate the same thing twice.
 
+Run checks start and stop processes in this session unasked for the reason the
+`implement-handoff` note gives: nobody is present to approve them.
+
 ### Step 1 - Load
 
 Every operation is resolved before `EnterWorktree` because the same stop reached after it
@@ -295,10 +333,24 @@ The `unless` clause - a defect that exists only because of something the diff ad
 checked against the diff, which is why `review-handoff` can carry it while it has no counterpart
 to `self-review`'s test 2 (#76).
 
+### Step 4 - Verify and audit
+
+`review-handoff` runs the handoff's whole "Not verified here" list rather than what the body
+still lists, because the loop's fixes can break an item `implement-handoff` passed. It runs
+them itself rather than in a subagent: the issue asked for a fresh subagent only in
+`implement-handoff`, and this session did not write the code it is checking. Running the checks
+in `review-handoff` alone was rejected (#78, Constraints).
+
 ### Step 5 - Push and update the pull request
 
 A push landing while the review ran is a stop because pushing over it - or merging it in, or
 describing it - publishes a tree nobody reviewed. A rejected push is a stop for the same reason.
+
+Run-check results are placed as `implement-handoff` Step 5 places them, for the reasons its
+notes give. Where the loop applied fixes and no run checks ran, an earlier passing reading
+returns under `## Not verified here` because it was taken before those fixes. A review a person
+starts by hand is that case: it reads as `launcher=local`, which the shipped `launchers` does
+not list.
 
 ### Step 6 - Report
 
@@ -384,6 +436,28 @@ Posting a held handoff now works because nothing here asks for a `base` that doe
 
 Every handoff but the last gets `closes: no` so the issue stays open while work on it remains.
 
+The launcher for a handoff with run checks is asked before writing, because the `run-checks`
+line names it and a port block depends on it, as a stack's `next` lines do.
+
+The live-handoff scan and the port block follow only an answer in `launchers`, because a run
+under any other launcher checks nothing and needs no ports.
+
+A handoff counts as live until a comment opening with `claude-run-report` names its locator, because
+the shipped `started` is `none` and nothing else tells a finished handoff from a waiting or
+running one; a waiting handoff will need its ports as surely as a running one. Old reports carry
+no marker, which is harmless: only handoffs carrying a `run-checks` line are counted, and none
+did before 0.3.13.
+
+`claude agents --json` is read too because the investigation cannot see the handoffs of another
+repository on the same machine. On Claude Code 2.1.348 its elements carried `pid`, `cwd`,
+`kind`, `startedAt`, `sessionId`, `name` and `status`, and no prompt, so a session's `cwd` under
+`.claude/worktrees/<issue>-<6 hex>`, or `<issue>-review-<6 hex>` for a `review-handoff` run, is
+what names its issue. Only an interactive session's output was observed.
+
+A session in another checkout is busy whatever its issue number because issue numbers repeat
+across repositories: a live handoff on this repository's issue of the same number says nothing
+about that session's ports.
+
 ### Step 7 - Launch
 
 A held handoff's run would build against an upstream version that does not exist, and the report is what the developer relaunching it later works from.
@@ -444,6 +518,11 @@ Of the asset path rules, the last two keep the path inside the root. The charact
 
 The assets check runs here because the session that reads the handoff has nobody to ask where a file went.
 
+`run-checks` takes a port range only under a `shared-host` launcher because an
+`own-environment` launcher gives every session a machine of its own, so there is nothing to
+share. It is written only for a launcher in `launchers` because any other runs no checks, and
+the line would claim otherwise.
+
 ### Step 3 - Body
 
 The session reading a handoff has no one to ask, so a banked question stalls that run and returns the decision to the user anyway - later, and with the work halted.
@@ -471,6 +550,14 @@ The pass output is named beside each command since the run has no other way to r
 These sections are named here rather than in the **Handoff / context note** contract because it also covers the note left when stopping mid-task, which has no criteria to state.
 
 Without being carried into the brief's `GOAL`, the outline verdict cuts them as sections no reader question asks for - the reader here is a run that cannot check itself without them.
+
+Each "Not verified here" item names a readable state because a screenshot is not evidence. In
+the issue's probe both sessions reported their screenshot showing an unobstructed Add button
+while real clicks left the count at 0; the count reads showed the failure, and only an
+element-at-point read showed a faded overlay catching the clicks (#78).
+
+An item on a native desktop UI stays for a person because driving one means computer use on the
+person's own desktop, which an unattended run must not take over (#78, Constraints).
 
 ### Step 4 - Update
 
@@ -742,6 +829,18 @@ The `cloud` launcher cannot resolve `## Assets` because it clones the repository
 
 A `## References` section with any absolute Document stays in `~/.claude/baton.md` because an absolute path names one machine's shared drive. One whose Documents are all relative may sit in `.claude/baton.md` because a relative path resolves under its repository's checkout: the same in every clone for the checkout's own repository, and through each contributor's `## Repositories` row for another (#67). It stays one section rather than a committed-only second one, because two headings differing only in path form would need a rule merging their rows. The `cloud` launcher never needs it: the unattended runs never read it, and read the clauses the handoff quotes instead.
 
+`launchers` is a gate rather than a preference so a backend owner can tell from one line which
+runs will start servers and browsers. The shipped list is `cloud` alone because a `local` run
+shares a host with other runs and with the person's own work; a project opts in by restating
+the section.
+
+An entry with no `isolation` line counts as `shared-host` because that default runs the
+stricter rules: a launcher wrongly taken as `own-environment` lets two runs collide on one
+port.
+
+The shared-host rules bind at run time as well as in the investigation, because a run started
+later by hand never asked for a block (#78, Constraints).
+
 ### Operations
 
 `close-fixed` and `close-invalid` each take `none` on their own because a tracker can let baton resolve an issue as done while a triager owns "not planned", or the reverse.
@@ -824,6 +923,21 @@ The `cloud` launcher passes the launching session's model, as `create_session`'s
 The `local` launcher's ignore check takes the same root because the worktree Step 2 creates lands in the repository being launched rather than this one.
 
 `--bg` and `--print` conflict because `--print` leaves no session for `claude attach <id>` to open.
+
+### Run checks
+
+The shared-host rules come from the issue's probe (#78). A second `python3 -m http.server` on a
+busy port exits with `OSError: [Errno 98] Address already in use` while the port keeps serving
+the first run's files, so a run that misses the error checks another checkout and reports
+success: hence the rule confirming that the app reached serves this worktree. Both probe
+sessions served on fixed port 8765 and the local one drove Firefox on debugging port 9333,
+hence free ports and a fresh profile with `--no-remote`.
+
+Port blocks are 20 ports wide from 20000 so an app's ports and a browser's debugging port fit in
+one block, and the browser port cannot land in another run's block.
+
+`driver` names Playwright because the cloud environment ships Chromium with a matching
+Playwright, and the probe's cloud session used it.
 
 ### Workflow
 
@@ -931,6 +1045,18 @@ the opposite of the call before it on the same ticket.
 
 The list of issues not reached is what tells a person which tickets are still theirs to move by
 hand.
+
+Final reports carry the `claude-run-report` marker because `investigate-issue` must tell a
+finished handoff from a live one, and recognising those reports by their wording was ruled out:
+wording moves with every edit to a Run report's contract. `published` carries none because the
+handoff is not finished there: a reviewer is yet to run, and where `implement-handoff` Step 6
+held the launch back or it failed, the handoff stays live until a person runs `review-handoff`.
+The no-change exit is marked because it finishes its handoff too.
+
+The report names its handoff locator on the line after the marker because one issue can carry
+several handoffs - the layers of a stack, or a fresh handoff after a re-investigation. A marker
+that named only the operation would let a report on one of them finish every handoff posted
+before it, and hand a still-waiting layer's port block to a new run.
 
 ## reference/stacked-handoff.md
 
@@ -1090,3 +1216,11 @@ a session launched with `--model claude-sonnet-5-5` reported `init: model=claude
 The launcher is checked for a usable tool at Step 1, not only for a definition, because a launch
 that fails at Step 6 leaves a finished pull request with no reviewer, and the run cannot recover
 it.
+
+## skills/claim-audit/SKILL.md
+
+### Step 2 - Classify
+
+A run-check claim needs a state read from this session, never a screenshot description,
+because in the issue's probe a screenshot showed the Add button unobstructed while every real
+click landed on an invisible overlay (#78).

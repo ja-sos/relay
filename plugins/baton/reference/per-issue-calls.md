@@ -14,6 +14,35 @@ on, and every issue after that one in the list as **not reached**.
 `started` runs again from the first issue when a run resumes after a part-way failure, so an
 entry for it must be harmless to repeat, or `none`.
 
+## The final-report marker
+
+Every Run report sent through `reviewed` or `stopped` opens with a marker naming that
+operation, as its first line:
+
+```
+<!-- claude-run-report: reviewed -->
+<!-- claude-run-report: stopped -->
+```
+
+Its second line is the handoff locator the run opened with, as written in its opening turn:
+
+```
+<!-- claude-run-report: reviewed -->
+<handoff locator>
+```
+
+That covers every `stopped` call: a stop, and `implement-handoff`'s no-change exit, which
+finishes its handoff as surely as a review does. `published` carries no marker. The handoff
+stays live after it until a `reviewed` or a `stopped` names its locator - from the reviewer the
+run launched, or, where `implement-handoff` Step 6 held that launch back or the launch failed,
+from a `review-handoff` a person starts on the pull request.
+
+The marker is how `investigate-issue` tells a finished handoff from a live one: a handoff is
+finished where a comment opening with the marker names its locator on the second line. A
+comment naming another locator says nothing about it, so a report from one stack layer, or
+from a run on an earlier handoff for the same issue, never finishes another. The marker is not
+the handoff marker, which a Run report still never carries, not even quoted.
+
 ## `stopped`
 
 A stop runs `stopped` over the walk above, every call with the same one file: every issue the
