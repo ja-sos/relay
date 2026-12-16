@@ -968,7 +968,7 @@ Each GraphQL-backed entry carries its REST fallback inside the entry, after `||`
 
 The porcelain command stays first so a session where GraphQL works keeps the output it always had. The REST branch prints the same fields, so no caller tells the branches apart.
 
-The REST branches page with `page=N` because `--paginate` can stop after the first page without an error in a cloud session.
+The REST branches page with `page=N` because the cloud environment's guidance says `--paginate` can stop after the first page without an error. A probe in a cloud session on 2026-12-16 did not reproduce that: `--paginate` returned every page.
 
 ### Tracker
 

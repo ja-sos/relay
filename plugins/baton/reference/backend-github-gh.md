@@ -15,7 +15,9 @@ still works there.
 
 So each entry below that runs such a command runs it first, with its stderr discarded, and
 falls back after `||` to `gh api` REST calls that print the same answer: the same fields under
-the same names where the first command prints JSON, the URL where it prints a URL. The
+the same names where the first command prints JSON, the URL where it prints a URL, and the same
+information where it prints text. `verify-checkout` falls back to `git remote` instead, as the
+MCP route's entry does. The
 fallback is part of the entry, so the caller runs the entry as written and reads its exit
 status as usual: **a refused GraphQL call is not a failure of the entry**, and no caller stops
 on it or substitutes calls of its own. An entry fails only where its REST fallback fails too.
@@ -115,10 +117,11 @@ no fallback.
 limit, and returns every label.
 
 The REST branches of `list-open`, `list-mine` and `view` page by `page=N` rather than
-`--paginate`, which can stop after the first page without an error in some sessions. Each
-prints the porcelain command's columns: for the lists, number, state, title, labels and update
-time, tab-separated; for `view`, the issue's fields, its body, then each comment's author and
-body in the order they were posted. The `issues` path returns pull requests as well, and the
+`--paginate`, which the cloud environment's own guidance warns can stop after the first page
+without an error. The lists print number, state, title, labels and update time, tab-separated,
+as `gh issue list` does. `view` prints the issue's title, state, author, labels and number, its
+body, then each comment's author and body in the order they were posted - the information
+`gh issue view --comments` gives, not its exact layout. The `issues` path returns pull requests as well, and the
 lists drop them.
 
 `create` drops `--label "<category>"`, and its fallback's `-f "labels[]=<category>"`, where
