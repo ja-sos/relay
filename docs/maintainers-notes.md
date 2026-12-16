@@ -42,6 +42,9 @@ them are that instruction.
 Every pull request this skill opens gets a `review-handoff` review, so the skill's invocation is
 the authorization to launch it.
 
+A run check starts an application and a browser with nobody present to approve them, so the run
+starts and stops those processes, and dispatches the subagent that drives them, unasked (#78).
+
 The may-not list holds actions an unattended run cannot obtain the ask that would authorize.
 
 ### Step 1 - Load
@@ -156,6 +159,10 @@ so a tree those already reject is never driven.
 A native desktop UI stays for a person because driving one means computer use on the person's
 own desktop, which an unattended run must not take over.
 
+The subagent reports the ports it used because, where it picked free ports, no other context
+knows them, and Step 4's auditor takes each reading again on those ports (#78, handoff
+Decision 3).
+
 ### Step 4 - Claim audit
 
 The run wrote the code, so it is the worst-placed context to judge its own claims; a fresh
@@ -196,6 +203,10 @@ A failed later call in `pr-create` is a stop after Step 5 because, taken for a s
 
 A passing item leaves `## Not verified here` because that heading is what a person still has
 to do; a passing reading stated in the body is evidence they can read instead.
+
+An item whose passing reading the audit did not accept stays beside the audit's verdict and
+reading, never Step 3's, because Step 3's is the reading the audit rejected. The reading sits
+only beside its item, not also under `## Unverified claims`, so the body lists it once.
 
 ### Step 6 - Report
 
@@ -264,6 +275,9 @@ would answer that person on the developer's behalf, with text nobody approved (#
 no `## Workflow` switch for the replies: `request-reviewer` already ships as `none`, and with
 `none` there is nobody to answer, so a second switch would gate the same thing twice.
 
+Run checks start and stop processes in this session unasked for the reason the
+`implement-handoff` note gives: nobody is present to approve them.
+
 ### Step 1 - Load
 
 Every operation is resolved before `EnterWorktree` because the same stop reached after it
@@ -331,6 +345,12 @@ in `review-handoff` alone was rejected (#78, Constraints).
 
 A push landing while the review ran is a stop because pushing over it - or merging it in, or
 describing it - publishes a tree nobody reviewed. A rejected push is a stop for the same reason.
+
+Run-check results are placed as `implement-handoff` Step 5 places them, for the reasons its
+notes give. Where the loop applied fixes and no run checks ran, an earlier passing reading
+returns under `## Not verified here` because it was taken before those fixes. A review a person
+starts by hand is that case: it reads as `launcher=local`, which the shipped `launchers` does
+not list.
 
 ### Step 6 - Report
 
@@ -419,6 +439,9 @@ Every handoff but the last gets `closes: no` so the issue stays open while work 
 The launcher for a handoff with run checks is asked before writing, because the `run-checks`
 line names it and a port block depends on it, as a stack's `next` lines do.
 
+The live-handoff scan and the port block follow only an answer in `launchers`, because a run
+under any other launcher checks nothing and needs no ports.
+
 A handoff counts as live until a comment opening with `claude-run-report` names its locator, because
 the shipped `started` is `none` and nothing else tells a finished handoff from a waiting or
 running one; a waiting handoff will need its ports as surely as a running one. Old reports carry
@@ -428,8 +451,12 @@ did before 0.3.13.
 `claude agents --json` is read too because the investigation cannot see the handoffs of another
 repository on the same machine. On Claude Code 2.1.348 its elements carried `pid`, `cwd`,
 `kind`, `startedAt`, `sessionId`, `name` and `status`, and no prompt, so a session's `cwd` under
-`.claude/worktrees/<issue>-<6 hex>` is what names its issue. Only an interactive session's
-output was observed.
+`.claude/worktrees/<issue>-<6 hex>`, or `<issue>-review-<6 hex>` for a `review-handoff` run, is
+what names its issue. Only an interactive session's output was observed.
+
+A session in another checkout is busy whatever its issue number because issue numbers repeat
+across repositories: a live handoff on this repository's issue of the same number says nothing
+about that session's ports.
 
 ### Step 7 - Launch
 
@@ -528,6 +555,9 @@ Each "Not verified here" item names a readable state because a screenshot is not
 the issue's probe both sessions reported their screenshot showing an unobstructed Add button
 while real clicks left the count at 0; the count reads showed the failure, and only an
 element-at-point read showed a faded overlay catching the clicks (#78).
+
+An item on a native desktop UI stays for a person because driving one means computer use on the
+person's own desktop, which an unattended run must not take over (#78, Constraints).
 
 ### Step 4 - Update
 

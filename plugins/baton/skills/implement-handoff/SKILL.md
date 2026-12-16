@@ -335,7 +335,8 @@ this code, as Step 4's is - and give it:
   section names, to read the state the item names rather than describe a screenshot, and to
   stop every process it started before it returns;
 - the instruction to report each item as PASSED, FAILED or NOT RUN, with the reading it took -
-  the command or script and its output - or, for NOT RUN, why the item could not be driven.
+  the command or script and its output - and the ports it used, or, for NOT RUN, why the item
+  could not be driven.
 
 An item on a native desktop UI is not given to the subagent: it stays for a person.
 
@@ -358,8 +359,9 @@ context did not write this code - and give it:
 
 Each reading Step 3's run checks reported is a claim too, and gets no exemption. `claim-audit`
 accepts only evidence from its own session, so tell the auditor to **take each reading again
-itself**, under the same `## Run checks` rules and on the same ports, and to stop every process
-it started. A reading the auditor cannot take again is LABELLED unverified.
+itself**, under the same `## Run checks` rules and on the ports Step 3's subagent reported, and
+to stop every process it started. A reading the auditor cannot take again is LABELLED
+unverified. Step 5 places each run-check reading's verdict with its item, not by the table below.
 
 The audit's verdict on each claim decides what the body may say:
 
@@ -383,13 +385,16 @@ in the scratchpad directory. Beside the issue references below, three things the
 a reviewer cannot recover go in it:
 
 - The handoff's "Not verified here" list where it carries one, placed by what Step 3's run
-  checks found. An item whose reading passed and survived Step 4's audit leaves
+  checks found. An item whose reading passed and that Step 4's audit ACCEPTED leaves
   `## Not verified here`, and the body states its reading - what was read and what it showed.
   Every other item stays under `## Not verified here` as the handoff wrote it: one that failed
-  or could not be driven with what the run observed beside it, and one no run check reached -
+  or could not be driven with what the run observed beside it, one whose passing reading the
+  audit did not accept with the audit's verdict and the auditor's own reading beside it, and
+  one no run check reached -
   checks that did not run, a native desktop UI - as it stands. That heading holds only the
   handoff's items.
-- Every claim Step 4's audit labelled unverified, placed as its verdict table sets.
+- Every other claim Step 4's audit labelled unverified, placed as its verdict table sets. A
+  run-check reading appears only beside its item.
 - What Step 3 had to check against: the handoff's acceptance criteria and the commands
   that prove them, with each criterion no test covers named as such, or - where it named
   neither - a sentence saying so, and that `verify` alone checked the change.

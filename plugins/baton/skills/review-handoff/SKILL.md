@@ -326,8 +326,8 @@ to run `baton:claim-audit` - naming the **resolved absolute path** of
 shell does not carry this session's environment - and every claim Step 5's body will add or
 change: what the fixes do, what the checks returned, each finding left standing and why.
 Carry the provenance rule into the prompt as well. Each run-check reading is a claim, and the
-auditor takes it again itself, as `implement-handoff` Step 4 sets out; a reading it cannot take
-again is LABELLED unverified.
+auditor takes it again itself, on the ports this session's checks used, as `implement-handoff`
+Step 4 sets out; a reading it cannot take again is LABELLED unverified.
 
 The audit's verdict decides what the body may say, by the verdict table in `implement-handoff`
 Step 4. A dispatch that fails is a stop.
@@ -365,13 +365,18 @@ narrate the review.
 
 Carry every issue reference line across unchanged (`defining-backends.md`, `pr-update`): "what
 the diff no longer supports" is about claims, never about these lines. Add each claim Step 4's
-audit labelled under `## Unverified claims`, writing the heading where it is absent.
+audit labelled under `## Unverified claims`, writing the heading where it is absent - a
+run-check reading excepted, which goes where `implement-handoff` Step 5 places it.
 
 Where Step 4 ran run checks, place every item of the handoff's "Not verified here" list by
-its result here, as `implement-handoff` Step 5 places them: a reading that passed and survived
-the audit is stated in the body and the item leaves `## Not verified here`; a failing or
+its result here, as `implement-handoff` Step 5 places them: a reading that passed and that the
+audit ACCEPTED is stated in the body and the item leaves `## Not verified here`; a failing or
 undrivable item stays there, or returns there, with what this run observed. The heading is
 removed where no item stays, and written where one returns to a body without it.
+
+Where the loop applied fixes and Step 4 ran no run checks, every item whose earlier reading
+took it off `## Not verified here` returns there, beside that reading and the note that it was
+taken at the reviewed head, `<sha>`. The body states no such reading as current.
 
 The findings this run left standing - deferred or unresolved, with severity and reason - go in
 the body too, and a standing finding the body already listed leaves it only where a fix here

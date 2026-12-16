@@ -260,7 +260,7 @@ Before taking the answer, report the backend's `## Run checks` `launchers` list
 (`defining-backends.md`), and say that an answer outside it means no `run-checks` line: every
 item then stays under `## Not verified here` for a person.
 
-Then, by the chosen entry's `isolation` line:
+Then, where the answer is in `launchers`, by the chosen entry's `isolation` line:
 
 - **`own-environment`:** write `run-checks: <entry>` with no port range. Nothing below runs.
 - **`shared-host`:** find what else is live on that host, and assign a port block:
@@ -272,8 +272,10 @@ Then, by the chosen entry's `isolation` line:
      running alike.
   2. Run `claude agents --json` on the machine the runs will use. Its elements carry no prompt,
      so no handoff locator: a session whose `cwd` lies under `.claude/worktrees/<issue>-<6 hex>`
-     names its primary issue. A live session for an issue with no live handoff holds ports
-     nobody can read from here: report it as a **busy session**, with its issue and `cwd`.
+     or `.claude/worktrees/<issue>-review-<6 hex>` names its primary issue. Such a session holds
+     ports nobody can read from here where its issue has no live handoff, or where its worktree
+     lies in another checkout, whatever its issue number: report it as a **busy session**, with
+     its issue and `cwd`.
      Where the output carries no `cwd` for a `--bg` session, say so in the report rather than
      reading the gap as an idle host.
   3. Assign the lowest port block, in the `## Run checks` `shared-host rules` sizes, that no
