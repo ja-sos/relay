@@ -962,6 +962,14 @@ whole branch.
 
 ## reference/backend-github-gh.md
 
+### REST fallback
+
+Each GraphQL-backed entry carries its REST fallback inside the entry, after `||`, because cloud sessions refuse GraphQL and `gh` porcelain while `gh api` on REST paths works. With the fallback left to the session, some cloud runs improvised REST calls and others stopped on the refusal, as the skills' stop rule requires; an entry that falls back itself makes both behave the same.
+
+The porcelain command stays first so a session where GraphQL works keeps the output it always had. The REST branch prints the same fields, so no caller tells the branches apart.
+
+The REST branches page with `page=N` because `--paginate` can stop after the first page without an error in a cloud session.
+
 ### Tracker
 
 `view`, `comment`, `close-fixed` and `close-invalid` pass `-R` because they address the issue's repository, which may not be the checkout's (`defining-backends.md`).
@@ -984,7 +992,7 @@ The label is a separate command so the URL is in hand before anything can fail o
 
 `pr-comments` uses the `issues` path because every pull request is also an issue - it is the only endpoint returning top-level notes that belong to no review.
 
-`review-threads` needs GraphQL because `isResolved` has no REST equivalent.
+`review-threads` reads GraphQL first because `isResolved` has no REST equivalent, and falls back to REST review comments because no caller filters on resolved state.
 
 ## reference/reviewing-run-output.md
 
