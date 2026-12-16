@@ -5,7 +5,7 @@ written for an earlier version has to account for. Newest first.
 
 ## 0.3.14
 
-- Every shipped `## Launcher` entry starts its run in `auto`: `cloud` sends
+- Every shipped `## Launcher` entry asks for `auto` for the run it starts: `cloud` sends
   `"permission_mode": "auto"` to `create_session` and passes `--permission-mode auto` to
   `claude --cloud`, and `local` passes `--permission-mode auto` to `claude --bg`.
 - A session that carries `create_session` and runs in neither `auto` nor `bypassPermissions`,

@@ -264,7 +264,8 @@ Each entry takes `<skill>` and `<args>` and appends `launcher=<entry name>`, per
   by `ToolSearch`, or where `command -v claude` succeeds. Step 1 of `implement-handoff`, and of
   `review-handoff` where the header carries `next`, checks that and stops where neither holds.
 
-  Every route starts the run in `auto`. `create_session` cannot give the new session a mode
+  Every route asks for `auto`. Whether `claude --cloud` starts its session in the mode
+  `--permission-mode` names has not been observed. `create_session` cannot give the new session a mode
   more permissive than the launching session's own, so a session that carries `create_session`
   and runs in neither `auto` nor `bypassPermissions` cannot launch through this entry, and
   neither can one that cannot tell its mode. A session in `auto` carries an "Auto mode" system
