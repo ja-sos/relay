@@ -3,6 +3,19 @@
 What changed in each baton version that a backend file, a restated section or a handoff
 written for an earlier version has to account for. Newest first.
 
+## 0.3.14
+
+- Every shipped `## Launcher` entry starts its run in `auto`: `cloud` sends
+  `"permission_mode": "auto"` to `create_session` and passes `--permission-mode auto` to
+  `claude --cloud`, and `local` passes `--permission-mode auto` to `claude --bg`.
+- A session that carries `create_session` and runs in neither `auto` nor `bypassPermissions`,
+  or cannot tell its mode, stops at the launch check instead of launching through `cloud`, with
+  no fallback to `claude --cloud`. The check runs at `implement-handoff` Step 1, at
+  `review-handoff` Step 1 where the header carries `next`, and now at `investigate-issue`
+  Step 7 before it launches.
+- A `## Launcher` restated in `.claude/baton.md` or `~/.claude/baton.md` launches with no mode
+  until the shipped entries are copied in again.
+
 ## 0.3.13
 
 - Unattended runs can check a handoff's "Not verified here" items against a running

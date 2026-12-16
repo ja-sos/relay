@@ -920,6 +920,12 @@ GitHub documents the cross-repository form `<owner>/<repo>#<id>` for closing key
 
 The `cloud` launcher passes the launching session's model, as `create_session`'s `model` or `claude --cloud`'s `--model`, because an investigation formed under one model does not hand its plan to a weaker one.
 
+Every launcher starts its run in `auto`, because `auto` runs tool calls without a permission prompt while an automated check reviews each one.
+
+The `create_session` route stops in a session running in neither `auto` nor `bypassPermissions` because `create_session`'s schema, as #80 quotes it, says the mode "Cannot be more permissive than the calling session's mode". Launching anyway would start a run that is not in `auto`.
+
+The mode is a literal in each entry, not a setting, because a setting would have to refuse `plan`, which, as #80 quotes the `create_session` schema, "BLOCKS waiting for human approval via the claude.ai/code web UI".
+
 The `local` launcher's ignore check takes the same root because the worktree Step 2 creates lands in the repository being launched rather than this one.
 
 `--bg` and `--print` conflict because `--print` leaves no session for `claude attach <id>` to open.
