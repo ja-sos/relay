@@ -18,8 +18,9 @@ written for an earlier version has to account for. Newest first.
 - Handoffs mark desktop work `(desktop)`: a "Not verified here" item on a native desktop UI, and
   a command that needs the desktop. Such an item stays for a person unless the run may drive
   the desktop. Such a command is skipped where the run may not, without failing the run; the
-  pull request body names it and each criterion it alone proves. `investigate-issue` lists a
-  `(desktop)` command only where `local` is chosen and `local` runs may drive the desktop.
+  pull request body names it under `## Not verified here`, with each criterion it alone proves. A
+  handoff carries both whatever the investigating machine's `## Host` says: each run decides
+  from its own machine's.
 
 ## 0.3.14
 

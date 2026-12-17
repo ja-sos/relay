@@ -309,8 +309,7 @@ branch any file it rewrote, then run the handoff's commands, skipping a `(deskto
 where this run may not drive the desktop (`implement-handoff` Step 3). A failure is fixed and
 the sequence
 re-run from `verify`, as `${CLAUDE_PLUGIN_ROOT}/reference/fixing-check-failures.md` bounds it;
-what that file makes a stop is one. Step 5's body names each command skipped, with each
-criterion it alone proves. The push in
+what that file makes a stop is one. The push in
 Step 5 never carries a tree these checks did not pass on.
 
 **Run checks.** Once those pass, and only where `defining-backends.md`, `## Run checks`, lets
@@ -380,8 +379,13 @@ run-check reading excepted, which goes where `implement-handoff` Step 5 places i
 Where Step 4 ran run checks, place every item of the handoff's "Not verified here" list by
 its result here, as `implement-handoff` Step 5 places them: a reading that passed and that the
 audit ACCEPTED is stated in the body and the item leaves `## Not verified here`; a failing or
-undrivable item stays there, or returns there, with what this run observed. The heading is
-removed where no item stays, and written where one returns to a body without it.
+undrivable item stays there, or returns there, with what this run observed.
+
+Where Step 4 ran the handoff's commands, each `(desktop)` command it skipped stands under
+`## Not verified here` with each criterion it alone proves, and one that passed leaves it.
+
+The heading is removed where neither an item nor a skipped command stays, and written where one
+returns to a body without it.
 
 Where the loop applied fixes and Step 4 ran no run checks, every item whose earlier reading
 took it off `## Not verified here` returns there, beside that reading and the note that it was

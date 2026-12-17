@@ -24,7 +24,7 @@ into a judgement call.
 
 Every operation named below comes from the backend. Load its files in the order
 `defining-backends.md`, `## Where overrides live`, sets, later files overriding earlier by `##`
-heading. First:
+heading - except `## Host`, which only `~/.claude/baton.md` supplies. First:
 
 ```
 cat ${CLAUDE_PLUGIN_ROOT}/reference/backend-github.md
@@ -224,14 +224,17 @@ three of these hold across the whole of it:
 - **The handoff numbers acceptance criteria.** Commands alone cannot carry this exit.
 - **Every criterion it numbers** is satisfied by code at HEAD, and the run can name the
   `file:line` there that satisfies it.
-- **Every command it names** beside those criteria passes at HEAD.
+- **Every command it names** beside those criteria passes at HEAD. A `(desktop)` command this
+  run skips, as Step 3 sets out, does not hold back the exit.
 
 Anything less is ordinary work: the run re-cuts the approach against what it found, as above,
 and builds the rest. `verify` is no part of this evidence either.
 
 Then put that evidence through the claim audit before acting on it, dispatched exactly as Step
 4 dispatches it, with the criteria, their `file:line` citations and each command's result as
-the claims. The verdict decides the exit:
+the claims. For a criterion that only a skipped `(desktop)` command proves, the claim is that the
+code at its `file:line` implements it and that the command was skipped, not that the application
+was seen doing it. The verdict decides the exit:
 
 | The audit's verdicts | The run |
 |---|---|
@@ -263,7 +266,8 @@ ran in there, and their artifacts are this exit's to discard.
 report**. **It never carries the handoff marker, not even quoted.** It opens with the
 final-report marker for `stopped` (`per-issue-calls.md`). It carries the evidence:
 the checked commit, as `Checked at <sha>`, then each acceptance criterion with the `file:line`
-at that commit that satisfies it, each command the handoff names with its one-line result, and,
+at that commit that satisfies it, each command the handoff names with its one-line result - for
+a skipped `(desktop)` command, that it was skipped and each criterion it alone proves - and,
 where `git log -S` or `git blame` names it, the commit that introduced the satisfying code.
 
 **Last `stopped`** on each issue the header names, with that one file, as
@@ -389,7 +393,7 @@ git push -u origin <branch>
 ```
 
 Write the body on `baton:write-deliverables`' short path, as a **PR description**, to a file
-in the scratchpad directory. Beside the issue references below, three things the run knows and
+in the scratchpad directory. Beside the issue references below, four things the run knows and
 a reviewer cannot recover go in it:
 
 - The handoff's "Not verified here" list where it carries one, placed by what Step 3's run
@@ -400,17 +404,18 @@ a reviewer cannot recover go in it:
   audit did not accept with the audit's verdict and the auditor's own reading beside it, and
   one no run check reached -
   checks that did not run, a `(desktop)` item this run could not drive - as it stands. That
-  heading holds only the handoff's items.
+  heading holds only the handoff's items and the skipped commands below.
+- Each `(desktop)` command Step 3 skipped, under `## Not verified here` too, with each
+  criterion it alone proves.
 - Every other claim Step 4's audit labelled unverified, placed as its verdict table sets. A
   run-check reading appears only beside its item.
 - What Step 3 had to check against: the handoff's acceptance criteria and the commands
   that prove them, with each criterion no test covers named as such, or - where it named
-  neither - a sentence saying so, and that `verify` alone checked the change. Each `(desktop)`
-  command Step 3 skipped is named, with each criterion it alone proves.
+  neither - a sentence saying so, and that `verify` alone checked the change.
 
 The body states each audited claim in the form Step 4's verdict table gives it. Neither heading
 is written without its source: `## Not verified here` only where at least one of the handoff's
-items stays there,
+items stays there or Step 3 skipped a `(desktop)` command,
 `## Unverified claims` only where the audit labelled at least one claim.
 
 The body carries one issue reference line per issue the header names, in header order, each

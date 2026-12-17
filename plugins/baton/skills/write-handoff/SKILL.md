@@ -256,10 +256,10 @@ it, which is read by the issue's participants and states no criteria:
    sections runs with `verify` alone" is a criterion, "add a paragraph to Step 3" is a step,
    and "the review is thorough" is neither. Cover every part of the approach.
 3. **Commands** that prove those criteria. Each one finishes with nobody at the machine, and
-   is headless unless it starts with the marker `(desktop)`. List a `(desktop)` command only
-   where `investigate-issue` Step 6 settled on `local` and found that `local` runs may drive the
-   desktop (`defining-backends.md`, `## Host`); a run that may not drive it skips the command.
-   Name the output that counts as a pass beside each.
+   is headless unless it starts with the marker `(desktop)`. List every command that needs the
+   desktop, so marked, whatever this machine's `## Host` says: a run that may not drive the
+   desktop skips it (`defining-backends.md`, `## Host`). Name the output that counts as a pass
+   beside each.
 4. **Not verified here**, listing anything needing eyes on a running application: the
    screen, the control, and the expected result, for the reviewer who can open them
    (`implement-handoff` Step 5 carries it into the pull request body). Write it only where the

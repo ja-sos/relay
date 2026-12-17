@@ -122,6 +122,9 @@ stands. A dirty entry state means the run inherited something rather than left i
 directory's current contents decide nothing because they were written by a check rather than by
 a change; and Step 6's `origin` comparison has nothing to ask, since the exit pushes no branch.
 
+A skipped `(desktop)` command does not hold back the exit because every criterion still needs its
+`file:line` at HEAD, and building would not give the run a desktop to run the command on.
+
 The exit is neither the pull request nor a stop: nothing went wrong, and nothing shipped.
 
 #### The branch cut
@@ -543,7 +546,7 @@ A reference document is called one where it is named because a bare file name re
 
 Acceptance criteria cover every part of the approach since a part no row names is a part nothing checks.
 
-Every command finishes with nobody at the machine because the implementation run is unattended, so a command waiting on a keypress hangs it with nobody there to answer. A command is headless unless marked `(desktop)`, and a `(desktop)` command is listed only where the investigation found that `local` runs may drive the desktop, because it is the only launcher whose machine the investigation can read (#82).
+Every command finishes with nobody at the machine because the implementation run is unattended, so a command waiting on a keypress hangs it with nobody there to answer. A command is headless unless marked `(desktop)`, and a `(desktop)` command is listed whatever the investigating machine's `## Host` says, because the investigation and the run can be on different machines. Deciding at investigation time lost because a handoff written on a person's own machine would then carry no desktop work for a dedicated one to do. The cost is that a pull request from a shared machine lists commands its run skipped (#82, #83).
 
 The pass output is named beside each command since the run has no other way to read the result.
 
@@ -853,7 +856,8 @@ project restating `## Run checks` would not receive a rule added only to the shi
 A `(desktop)` command a run may not execute is skipped rather than failed because the run lacks
 the machine, not a working change: failing it would spend fix attempts and stop the run over a
 command no fix could make pass. The pull request names it and the criteria it alone proves so
-a person knows what is still unchecked (#82, Decision 6).
+a person knows what is still unchecked (#82, Decision 6). It sits under `## Not verified here`
+because `self-review` collects its checks from that heading.
 
 A `## References` section with any absolute Document stays in `~/.claude/baton.md` because an absolute path names one machine's shared drive. One whose Documents are all relative may sit in `.claude/baton.md` because a relative path resolves under its repository's checkout: the same in every clone for the checkout's own repository, and through each contributor's `## Repositories` row for another (#67). It stays one section rather than a committed-only second one, because two headings differing only in path form would need a rule merging their rows. The `cloud` launcher never needs it: the unattended runs never read it, and read the clauses the handoff quotes instead.
 

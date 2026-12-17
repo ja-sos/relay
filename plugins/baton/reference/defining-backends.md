@@ -180,10 +180,11 @@ Driving the desktop covers two things, and the skills point here for both:
 - **Desktop commands.** A handoff command marked `(desktop)` runs only in a run that may drive
   the desktop. **Elsewhere it is skipped, not failed:** it spends no fix attempt, never enters
   `fixing-check-failures.md`, does not stop the run and does not hold back the commit. The pull
-  request body names each skipped command and each acceptance criterion it alone proves.
+  request body names each skipped command under `## Not verified here`, with each acceptance
+  criterion it alone proves.
 
-`investigate-issue` applies this test to `local` alone, since it reads only its own machine's
-`## Host`, and treats every other launcher as unable to drive the desktop.
+The run alone decides, from its own machine's `## Host`. A handoff carries desktop items and
+commands whatever the investigating machine's `## Host` says.
 
 `## References` is optional too. It routes an issue to the specification documents five
 attended skills read before ruling on intended behaviour - `investigate-issue`,

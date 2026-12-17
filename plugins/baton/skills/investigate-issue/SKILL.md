@@ -254,21 +254,14 @@ nothing further.
 A handoff whose "Not verified here" items a run could check (`write-handoff` Step 3) carries a
 `run-checks` line naming the launcher that will check them, so **for such a handoff, ask which
 launcher here**, before writing it, as a stack does above. One question settles both where a
-handoff is a stack layer too. An item on a native desktop UI, marked `(desktop)`, is one a
-run could check only where `local` is in `launchers` and `local` runs may drive the desktop
-(`defining-backends.md`, `## Host`). Read that from this machine's `~/.claude/baton.md` alone;
-every other launcher counts as unable to drive the desktop.
-
-Ask for the launcher here, before writing, also where the handoff would list a `(desktop)`
-command (`write-handoff` Step 3), even with no "Not verified here" item. With no such item,
-write no `run-checks` line and assign no port block: the answer decides only whether the
-handoff lists the command.
+handoff is a stack layer too. A `(desktop)` item counts as one a run could check, whatever this
+machine's `## Host` says: the run decides from its own machine's (`defining-backends.md`,
+`## Host`).
 
 Before taking the answer, report the backend's `## Run checks` `launchers` list
 (`defining-backends.md`), and say that an answer outside it means no `run-checks` line: every
-item then stays under `## Not verified here` for a person. Say also whether `local` runs may
-drive the desktop, and that any answer but such a `local` leaves desktop items for a person and
-lists no `(desktop)` command.
+item then stays under `## Not verified here` for a person. Where the handoff carries
+`(desktop)` work, say also that it runs only on a machine whose own `## Host` is `dedicated`.
 
 Then, where the answer is in `launchers`, by the chosen entry's `isolation` line:
 
@@ -305,8 +298,7 @@ Step 7 then launches through the entry chosen here and asks nothing further.
 Implementation belongs in its own session against its own checkout. Ask which of the
 backend's `## Launcher` entries to use, and start only what the answer names. Report what
 each would do and create nothing when the answer is none of them. Where Step 6 posted a
-stack, a handoff with run checks, or a handoff whose only desktop work is a `(desktop)`
-command, that question was already asked and answered there; use
+stack, or a handoff with run checks, that question was already asked and answered there; use
 that answer and ask again for nothing.
 
 The entry takes `<skill>` and `<args>`: launch `implement-handoff`, with the locator Step 6

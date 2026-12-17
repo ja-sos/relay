@@ -233,9 +233,9 @@ nobody works at this desktop, and runs on this machine may open windows on it.
 awk '/^## /{s = ($0 == "## Host")} s' ~/.claude/baton.md 2>/dev/null | grep -cE '^- \*\*desktop:\*\* (dedicated|shared|`dedicated`|`shared`)$'
 ```
 
-- PASS: `1` where the user asked for the section.
-- FAIL: `0`, or more than 1. Write one `desktop` entry, `dedicated` or `shared`, under one
-  `## Host` heading.
+- PASS: `1` where the user asked for the section; `0` where they did not.
+- FAIL: `0` where they asked for it, or more than 1. Write one `desktop` entry, `dedicated` or
+  `shared`, under one `## Host` heading.
 
 ## Step 4 - Verify by running
 
