@@ -255,7 +255,11 @@ it, which is read by the issue's participants and states no criteria:
    was not here can check against the diff. An outcome, not an edit: "a handoff without the
    sections runs with `verify` alone" is a criterion, "add a paragraph to Step 3" is a step,
    and "the review is thorough" is neither. Cover every part of the approach.
-3. **Commands** that prove those criteria. Every one is headless. Name the output that counts as a pass beside each.
+3. **Commands** that prove those criteria. Each one finishes with nobody at the machine, and
+   is headless unless it starts with the marker `(desktop)`. List a `(desktop)` command only
+   where `investigate-issue` Step 6 settled on `local` and found that `local` runs may drive the
+   desktop (`defining-backends.md`, `## Host`); a run that may not drive it skips the command.
+   Name the output that counts as a pass beside each.
 4. **Not verified here**, listing anything needing eyes on a running application: the
    screen, the control, and the expected result, for the reviewer who can open them
    (`implement-handoff` Step 5 carries it into the pull request body). Write it only where the
@@ -266,9 +270,10 @@ it, which is read by the issue's participants and states no criteria:
    click on Add", not "the counter works". A run that checks the item reads that state, and a
    reviewer who opens the app looks for it. A screenshot is not a reading.
 
-   An item on a native desktop UI stays for a person whatever the header carries: driving one
-   means taking over the person's own desktop, which an unattended run must not do. Say so
-   beside the item.
+   An item on a native desktop UI starts with `(desktop)` and names state UI Automation can
+   read. It stays for a person unless the run may drive the desktop - a condition
+   `defining-backends.md`, `## Host`, owns. Driving it on any other machine would take over a
+   person's own desktop.
 
 The first three are must-include for every implementation handoff, and the fourth for one
 whose change has something to check in a running application. They sit alongside the four

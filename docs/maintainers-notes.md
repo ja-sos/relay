@@ -156,8 +156,10 @@ The checks run in a fresh subagent because the session that wrote the code is th
 likely to read the result it expects. The checks run after the handoff's commands and `verify`
 so a tree those already reject is never driven.
 
-A native desktop UI stays for a person because driving one means computer use on the person's
-own desktop, which an unattended run must not take over.
+A `(desktop)` item goes to the subagent only where the run may drive the desktop because
+driving one elsewhere means computer use on a person's own desktop, which an unattended run
+must not take over; the condition lives in `defining-backends.md`, `## Host`, so the skills
+cannot drift apart on it (#82).
 
 The subagent reports the ports it used because, where it picked free ports, no other context
 knows them, and Step 4's auditor takes each reading again on those ports (#78, handoff
@@ -541,7 +543,7 @@ A reference document is called one where it is named because a bare file name re
 
 Acceptance criteria cover every part of the approach since a part no row names is a part nothing checks.
 
-Commands are headless because the implementation run is unattended, so a command opening a window or waiting on a keypress hangs it with nobody there to answer.
+Every command finishes with nobody at the machine because the implementation run is unattended, so a command waiting on a keypress hangs it with nobody there to answer. A command is headless unless marked `(desktop)`, and a `(desktop)` command is listed only where the investigation found that `local` runs may drive the desktop, because it is the only launcher whose machine the investigation can read (#82).
 
 The pass output is named beside each command since the run has no other way to read the result.
 
@@ -556,8 +558,10 @@ the issue's probe both sessions reported their screenshot showing an unobstructe
 while real clicks left the count at 0; the count reads showed the failure, and only an
 element-at-point read showed a faded overlay catching the clicks (#78).
 
-An item on a native desktop UI stays for a person because driving one means computer use on the
-person's own desktop, which an unattended run must not take over (#78, Constraints).
+An item on a native desktop UI stays for a person unless the run may drive the desktop, because
+driving one elsewhere means computer use on a person's own desktop, which an unattended run must
+not take over (#78, Constraints). A machine that declares `## Host` `dedicated` has no such
+person, so the rule became conditional (#82).
 
 ### Step 4 - Update
 
@@ -585,7 +589,9 @@ For a `## Repositories`-only request, the full Step 3 counts and the Step 4 chec
 
 For an `## Assets`-only request, the section defines no operation, so Step 4 has nothing of it to run.
 
-`## Repositories`, `## Assets` and `## References` are the three optional sections that define no operation and none overrides a shipped operation, so a request for any of them, alone or together, is still not the duplicate the no-backend-file rows refuse. One row covers every combination of them so a fourth such section does not need a row per pairing.
+`## Repositories`, `## Assets`, `## References` and `## Host` are the four optional sections that define no operation and none overrides a shipped operation, so a request for any of them, alone or together, is still not the duplicate the no-backend-file rows refuse. One row covers every combination of them so a further such section does not need a row per pairing.
+
+`## Host` is written only to `~/.claude/baton.md` because a `## Host` in `.claude/baton.md` is ignored, and writing one there would only look as if it worked (#82).
 
 With no backend file on route 1 or 2, a copy of the shipped defaults is a second file to keep in sync.
 
@@ -826,6 +832,28 @@ A backend an unattended run must use goes in `.claude/baton.md` because a cloud 
 `## Assets` belongs in `~/.claude/baton.md` rather than the committed `.claude/baton.md` because the root differs per machine, for the reason `## Repositories` does.
 
 The `cloud` launcher cannot resolve `## Assets` because it clones the repository and never sees a home directory.
+
+`## Host` belongs to the machine rather than to a launcher because `local` starts runs on a
+person's own machine and on a dedicated VM alike, and each has its own `~/.claude/baton.md`. A
+`desktop` line in `## Launcher` notes lost because the declaring file would restate every
+launcher entry, and a committed `## Launcher` would hide it. A `desktop` entry in `## Run checks`
+lost because a committed `## Run checks` would hide the VM's, and declaring `local` in the
+committed one would cover every contributor's machine (#82, Decision 1).
+
+Only `~/.claude/baton.md` supplies `## Host`, an exception to "Where overrides live", because a
+committed `dedicated` would hand every contributor's desktop to unattended runs (#82,
+Decision 2).
+
+A run may drive the desktop only where its machine is `dedicated` and its launcher is
+`own-environment` or the loaded `shared-host rules` say how one run at a time drives the
+desktop. The second condition sits in the contract rather than in the shipped rules because a
+project restating `## Run checks` would not receive a rule added only to the shipped section
+(#82, Decision 4).
+
+A `(desktop)` command a run may not execute is skipped rather than failed because the run lacks
+the machine, not a working change: failing it would spend fix attempts and stop the run over a
+command no fix could make pass. The pull request names it and the criteria it alone proves so
+a person knows what is still unchecked (#82, Decision 6).
 
 A `## References` section with any absolute Document stays in `~/.claude/baton.md` because an absolute path names one machine's shared drive. One whose Documents are all relative may sit in `.claude/baton.md` because a relative path resolves under its repository's checkout: the same in every clone for the checkout's own repository, and through each contributor's `## Repositories` row for another (#67). It stays one section rather than a committed-only second one, because two headings differing only in path form would need a rule merging their rows. The `cloud` launcher never needs it: the unattended runs never read it, and read the clauses the handoff quotes instead.
 

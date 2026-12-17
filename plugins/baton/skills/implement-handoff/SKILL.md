@@ -88,6 +88,8 @@ These need no confirmation:
   they return reaches the tracker or the forge except through a step above.
 - Starting and stopping the processes a run check needs - the application, a browser, a
   driver - under the backend's `## Run checks` rules, in Step 3 and in Step 4's audit.
+- Driving the desktop - running a `(desktop)` command, and checking or re-reading a
+  `(desktop)` item - where this run may drive it (`defining-backends.md`, `## Host`).
 - Deviating from the handoff's approach where the code contradicts it, so long as Step 5's
   body names the deviation.
 
@@ -305,7 +307,10 @@ it as untested. Follow the conventions of the tests already in the repo.
 
 Then run two checks, in this order:
 
-1. The commands the handoff names beside its acceptance criteria.
+1. The commands the handoff names beside its acceptance criteria. A command marked
+   `(desktop)` runs only where this run may drive the desktop (`defining-backends.md`,
+   `## Host`). Elsewhere it is skipped: a skipped command is no failure, spends no fix attempt
+   and never enters `fixing-check-failures.md`, and Step 5's body names it.
 2. `verify`, in the form `defining-backends.md`, `## Operations`, gives its value.
 
 A failure of either is fixed and the sequence re-run, as
@@ -328,6 +333,7 @@ this code, as Step 4's is - and give it:
 - the worktree's absolute path, and the handoff's "Not verified here" items, each as written;
 - the loaded `## Run checks` section, whole, and the `isolation` line of the `## Launcher`
   entry `launcher=` names;
+- whether this run may drive the desktop, by `defining-backends.md`, `## Host`;
 - the ports to use: the `run-checks` line's range where that line names this run's launcher,
   and free ports picked by the shared-host rules where it names another (`defining-backends.md`
   says why);
@@ -338,7 +344,8 @@ this code, as Step 4's is - and give it:
   the command or script and its output - and the ports it used, or, for NOT RUN, why the item
   could not be driven.
 
-An item on a native desktop UI is not given to the subagent: it stays for a person.
+A `(desktop)` item goes to the subagent only where this run may drive the desktop; otherwise
+it stays for a person.
 
 **A run check is not a check failure.** A FAILED or NOT RUN item never enters
 `fixing-check-failures.md`, spends no fix attempt, never stops the run and never holds back the
@@ -360,8 +367,9 @@ context did not write this code - and give it:
 Each reading Step 3's run checks reported is a claim too, and gets no exemption. `claim-audit`
 accepts only evidence from its own session, so tell the auditor to **take each reading again
 itself**, under the same `## Run checks` rules and on the ports Step 3's subagent reported, and
-to stop every process it started. A reading the auditor cannot take again is LABELLED
-unverified. Step 5 places each run-check reading's verdict with its item, not by the table below.
+to stop every process it started. Tell it too whether this run may drive the desktop, so that
+it retakes a `(desktop)` reading under the same rule. A reading the auditor cannot take again
+is LABELLED unverified. Step 5 places each run-check reading's verdict with its item, not by the table below.
 
 The audit's verdict on each claim decides what the body may say:
 
@@ -391,13 +399,14 @@ a reviewer cannot recover go in it:
   or could not be driven with what the run observed beside it, one whose passing reading the
   audit did not accept with the audit's verdict and the auditor's own reading beside it, and
   one no run check reached -
-  checks that did not run, a native desktop UI - as it stands. That heading holds only the
-  handoff's items.
+  checks that did not run, a `(desktop)` item this run could not drive - as it stands. That
+  heading holds only the handoff's items.
 - Every other claim Step 4's audit labelled unverified, placed as its verdict table sets. A
   run-check reading appears only beside its item.
 - What Step 3 had to check against: the handoff's acceptance criteria and the commands
   that prove them, with each criterion no test covers named as such, or - where it named
-  neither - a sentence saying so, and that `verify` alone checked the change.
+  neither - a sentence saying so, and that `verify` alone checked the change. Each `(desktop)`
+  command Step 3 skipped is named, with each criterion it alone proves.
 
 The body states each audited claim in the form Step 4's verdict table gives it. Neither heading
 is written without its source: `## Not verified here` only where at least one of the handoff's

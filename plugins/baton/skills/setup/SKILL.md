@@ -33,7 +33,8 @@ routes 1 and 2 are the two ways the shipped defaults run; route 3 is neither.
 | The request is for `## Repositories` alone, whether or not a backend file exists | Add or replace that one section in `~/.claude/baton.md`, creating the file if absent and leaving every other section as it is. Run only Step 3's two `## Repositories` checks and Step 4's `## Repositories` checks, then stop. |
 | The request is for `## Assets` alone, whether or not a backend file exists | The same, for that section: add or replace it in `~/.claude/baton.md`, creating the file if absent and leaving every other section as it is. Run only Step 3's two `## Assets` checks, then stop. |
 | The request is for `## References` alone, whether or not a backend file exists | The same, for that section, in the file the paragraph after this table picks: add or replace it there, creating the file if absent and leaving every other section as it is. Run only Step 3's `## References` checks, then stop. |
-| The request is for any two or all three of `## Repositories`, `## Assets` and `## References`, whether or not a backend file exists | The rows above for each section named: write each section and run each one's checks. `## Repositories` and `## Assets` go in `~/.claude/baton.md`; `## References` goes in the file the paragraph after this table picks, which may be `.claude/baton.md`. |
+| The request is for `## Host` alone, whether or not a backend file exists | The same, for that section: add or replace it in `~/.claude/baton.md`, creating the file if absent and leaving every other section as it is. Never write it to `.claude/baton.md`. Run only Step 3's `## Host` check, then stop. |
+| The request is for any two or more of `## Repositories`, `## Assets`, `## References` and `## Host`, whether or not a backend file exists | The rows above for each section named: write each section and run each one's checks. `## Repositories`, `## Assets` and `## Host` go in `~/.claude/baton.md`; `## References` goes in the file the paragraph after this table picks, which may be `.claude/baton.md`. |
 | No backend file; route 1 or 2 selected | Stop, and tell the user the shipped defaults already apply, so there is no backend file to write. |
 | No backend file; route 3 | Step 2. |
 | A backend file | Print it, name the sections it defines, and ask before continuing. Step 3 overwrites it. |
@@ -221,6 +222,20 @@ esac
   `command -v pandoc`: where it prints nothing, `pandoc` must be installed; where it prints a
   path, `pandoc` cannot read that file - it has no reader for `.pdf` - and the row must name a
   document it can read. Either way the row stops every investigation it matches.
+
+`## Host` is the tenth section and the fifth optional one. Write it only on request, and only
+in `~/.claude/baton.md`: it describes this machine, and a `## Host` in `.claude/baton.md` is
+ignored (`defining-backends.md`, `## Where overrides live`). Its one entry is `desktop`, in the
+form `defining-backends.md` gives for `## Host`. Before writing `dedicated`, say what it claims:
+nobody works at this desktop, and runs on this machine may open windows on it.
+
+```
+awk '/^## /{s = ($0 == "## Host")} s' ~/.claude/baton.md 2>/dev/null | grep -cE '^- \*\*desktop:\*\* (dedicated|shared)$'
+```
+
+- PASS: `1` where the user asked for the section.
+- FAIL: `0`, or more than 1. Write one `desktop` entry, `dedicated` or `shared`, under one
+  `## Host` heading.
 
 ## Step 4 - Verify by running
 
