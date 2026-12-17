@@ -48,7 +48,7 @@ stops it.
 Entries can be a shell command, tool, skill, subagent or another operation
 (`reference/defining-backends.md`, "Operations").
 
-Four sections are optional, each defined in `reference/defining-backends.md`:
+Five sections are optional, each defined in `reference/defining-backends.md`:
 
 - `## Workflow` holds the steps around the work.
 - `## Repositories`, in `~/.claude/baton.md`, maps the repositories a change spans to local
@@ -63,6 +63,8 @@ Four sections are optional, each defined in `reference/defining-backends.md`:
   `.claude/baton.md` instead, where it hides each contributor's personal `## References` in
   that project. A `.docx` is read through `pandoc`. Cloud runs never read it; the handoff
   carries the clauses it cites.
+- `## Host`, read from `~/.claude/baton.md` alone, declares whether that machine's desktop is
+  free for unattended runs to use.
 
 ## Document contracts
 

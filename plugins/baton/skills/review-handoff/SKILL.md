@@ -104,6 +104,8 @@ These need no confirmation:
   tracker or the forge except through a step above.
 - Starting and stopping the processes a run check needs - the application, a browser, a
   driver - under the backend's `## Run checks` rules, in Step 4 and in its audit.
+- Driving the desktop - running a `(desktop)` command, and checking or re-reading a
+  `(desktop)` item - where this run may drive it (`defining-backends.md`, `## Host`).
 
 Everything else is a stop rather than a judgement call:
 
@@ -265,7 +267,9 @@ round the threads whose findings stand:
    the fix is smaller than the paragraph explaining why it was left.
 2. Run the handoff's commands. A failure is fixed and the commands re-run, at every turn of
    the loop, as `${CLAUDE_PLUGIN_ROOT}/reference/fixing-check-failures.md` bounds it; what that
-   file makes a stop is one. `verify` waits for Step 4.
+   file makes a stop is one. A `(desktop)` command runs only where this run may drive the
+   desktop, and is skipped otherwise, as `implement-handoff` Step 3 sets out. `verify` waits
+   for Step 4.
 3. Where this round's findings hold no Critical one, or this is the third round: commit what
    items 1 and 2 applied, on the review branch, and end the loop. Those last fixes go unreviewed, and
    the Run report says so.
@@ -301,7 +305,9 @@ The checks below are skipped where the loop applied nothing, and the audit where
 writes no body - a loop that applied nothing and left no finding standing.
 
 Over the tip of the review branch, with nothing uncommitted, run `verify`, commit on the review
-branch any file it rewrote, then run the handoff's commands. A failure is fixed and the sequence
+branch any file it rewrote, then run the handoff's commands, skipping a `(desktop)` command
+where this run may not drive the desktop (`implement-handoff` Step 3). A failure is fixed and
+the sequence
 re-run from `verify`, as `${CLAUDE_PLUGIN_ROOT}/reference/fixing-check-failures.md` bounds it;
 what that file makes a stop is one. The push in
 Step 5 never carries a tree these checks did not pass on.
@@ -312,8 +318,9 @@ line in the header - run the handoff's whole "Not verified here" list over that 
 item the handoff wrote, not only those the pull request body still lists. Run them in this
 session, through Claude Code's `run` skill with the section's `driver`, reading the state each
 item names, on the ports `implement-handoff` Step 3 sets out, and stop every process they
-started. An item on a native desktop UI is not run. They are skipped wherever the checks above
-are skipped.
+started. A `(desktop)` item runs only where this run may drive the desktop
+(`defining-backends.md`, `## Host`), and otherwise stays for a person. They are skipped
+wherever the checks above are skipped.
 
 **A run check is not a check failure here either**: a failing or undrivable item never enters
 `fixing-check-failures.md` and never stops the run. Step 5 places each result. An item that
@@ -327,7 +334,8 @@ shell does not carry this session's environment - and every claim Step 5's body 
 change: what the fixes do, what the checks returned, each finding left standing and why.
 Carry the provenance rule into the prompt as well. Each run-check reading is a claim, and the
 auditor takes it again itself, on the ports this session's checks used, as `implement-handoff`
-Step 4 sets out; a reading it cannot take again is LABELLED unverified.
+Step 4 sets out - told whether this run may drive the desktop, so that a `(desktop)` reading is
+retaken under the same rule; a reading it cannot take again is LABELLED unverified.
 
 The audit's verdict decides what the body may say, by the verdict table in `implement-handoff`
 Step 4. A dispatch that fails is a stop.
@@ -371,8 +379,13 @@ run-check reading excepted, which goes where `implement-handoff` Step 5 places i
 Where Step 4 ran run checks, place every item of the handoff's "Not verified here" list by
 its result here, as `implement-handoff` Step 5 places them: a reading that passed and that the
 audit ACCEPTED is stated in the body and the item leaves `## Not verified here`; a failing or
-undrivable item stays there, or returns there, with what this run observed. The heading is
-removed where no item stays, and written where one returns to a body without it.
+undrivable item stays there, or returns there, with what this run observed.
+
+Where Step 4 ran the handoff's commands, each `(desktop)` command it skipped stands under
+`## Not verified here` with each criterion it alone proves, and one that passed leaves it.
+
+The heading is removed where neither an item nor a skipped command stays, and written where one
+returns to a body without it.
 
 Where the loop applied fixes and Step 4 ran no run checks, every item whose earlier reading
 took it off `## Not verified here` returns there, beside that reading and the note that it was

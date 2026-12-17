@@ -330,6 +330,11 @@ Each entry takes `<skill>` and `<args>` and appends `launcher=<entry name>`, per
 `launcher=local` - checks nothing until a project adds `local` to its own `## Run checks`.
 `defining-backends.md` says what each entry governs.
 
+The `shared-host rules` do not say how one run at a time drives the desktop, so no `shared-host`
+run drives it - not even on a machine whose `~/.claude/baton.md` declares `## Host` `dedicated` -
+until a project's own `## Run checks` adds that rule. `## Host` in `defining-backends.md` gives
+the whole condition.
+
 `driver` matches what the cloud environment carries: Chromium and a matching Playwright come
 pre-installed there.
 

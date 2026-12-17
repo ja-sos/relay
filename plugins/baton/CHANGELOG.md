@@ -3,6 +3,25 @@
 What changed in each baton version that a backend file, a restated section or a handoff
 written for an earlier version has to account for. Newest first.
 
+## 0.3.15
+
+- A new optional `## Host` section lets a machine declare its desktop. To let runs use a
+  desktop, add `- **desktop:** dedicated` under `## Host` in that machine's
+  `~/.claude/baton.md` - only where nobody works at that desktop and sessions on the machine can
+  open windows on it. `shared`, a missing section or any other value keeps the earlier
+  behaviour. A `## Host` in `.claude/baton.md` is ignored. `setup` writes it on request.
+- A run may drive the desktop only on a `dedicated` machine, and only where its launcher is
+  `own-environment` or the loaded `## Run checks` `shared-host rules` say how one run at a time
+  drives the desktop. The shipped rules do not, so a `local` run - `shared-host` - drives
+  nothing until a project's own `## Run checks` adds that rule. A project that restates
+  `## Run checks` must add it there before any `shared-host` run drives the desktop.
+- Handoffs mark desktop work `(desktop)`: a "Not verified here" item on a native desktop UI, and
+  a command that needs the desktop. Such an item stays for a person unless the run may drive
+  the desktop. Such a command is skipped where the run may not, without failing the run; the
+  pull request body names it under `## Not verified here`, with each criterion it alone proves. A
+  handoff carries both whatever the investigating machine's `## Host` says: each run decides
+  from its own machine's.
+
 ## 0.3.14
 
 - Every shipped `## Launcher` entry asks for `auto` for the run it starts: `cloud` sends

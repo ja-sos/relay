@@ -26,6 +26,10 @@ A project section therefore hides the personal section of the same heading entir
 including every entry the project section does not restate. A personal section applies in a
 project only under a heading the project's own file does not carry.
 
+`## Host` is the one exception. Only `~/.claude/baton.md` supplies it: a `## Host` in
+`.claude/baton.md` is ignored, and does not replace the personal one. A committed `dedicated`
+would hand every contributor's desktop to unattended runs (`## Host`, below).
+
 A backend an
 unattended run must use goes in `.claude/baton.md`.
 
@@ -43,6 +47,7 @@ unattended run must use goes in `.claude/baton.md`.
 | `## Repositories` | local paths of the repositories one change spans. Optional |
 | `## Assets` | the local root of the one folder outside every repository that a handoff's `assets` line names paths under. Optional |
 | `## References` | the specification documents the attended skills read for an issue, chosen by its repository and its labels or components. Optional |
+| `## Host` | whether this machine's desktop is free for runs to open windows on. Optional, and read from `~/.claude/baton.md` alone |
 
 Every `## Launcher` entry launches one of two skills, and takes two placeholders: `<skill>`,
 `implement-handoff` or `review-handoff`, and `<args>`, what that skill is started with - the
@@ -78,12 +83,15 @@ the skills read rather than commands they run:
   **and** the handoff carries a `run-checks` header line (`write-handoff` Step 2). Otherwise
   every item stays under `## Not verified here` for a person. A run started by hand reads as
   `launcher=local`, so under a list without `local` it runs none.
-- **driver:** what drives the application - a browser automation library for a web app, say -
-  and what the run falls back to where that is absent.
+- **driver:** what drives the application - a browser automation library for a web app, say,
+  or the project's UI test suite for a native desktop application - and what the run falls back
+  to where that is absent.
 - **shared-host rules:** how a run keeps clear of other runs on one host: which ports it may
   use, how it confirms the app it reached serves its own worktree, how a browser is started
   clean, and that every process a check starts is stopped. They also fix the width and start of
-  the port blocks `investigate-issue` assigns. They bind every run whose launcher is
+  the port blocks `investigate-issue` assigns. Where any `shared-host` run is to drive the
+  desktop, they also say how one run at a time drives it - a lock in the project's UI test
+  harness, say (`## Host`). They bind every run whose launcher is
   `shared-host`. A run under an `own-environment` launcher still stops every process its checks
   started.
 
@@ -136,6 +144,47 @@ The `cloud` launcher cannot resolve the section. A handoff carrying `assets` bel
 project's own that starts the run on the machine whose `~/.claude/baton.md` defines the root.
 
 Runs treat the folder as read-only (`handoff-assets.md`, `## May not do`).
+
+`## Host` is optional too. It describes the machine the run is on rather than the project, and
+holds a single entry:
+
+- **desktop:** dedicated
+
+`dedicated` claims two things: no person works at this machine's desktop, and sessions on the
+machine can open windows on it. `shared` says the opposite. A missing section, a missing entry
+or any other value counts as `shared`. A `cloud` run never sees a personal file, so it counts as
+`shared` too.
+
+The section is read from `~/.claude/baton.md` alone (`## Where overrides live`), so a run reads
+the setting of the machine it is on: a run started by hand on a dedicated VM and one on a
+person's own machine are both `launcher=local`, and only the first may use the desktop. The
+setting belongs to the machine rather than to a `## Launcher` or `## Run checks` entry, since a
+committed section of either would hide the personal one, and one declaring `local` dedicated
+would cover every contributor's machine.
+
+**A run may drive the desktop only where both hold:**
+
+- its machine's `## Host` says `desktop: dedicated`;
+- its launcher is `own-environment`, or the loaded `## Run checks` `shared-host rules` say how
+  one run at a time drives the desktop. The shipped rules do not, so no `shared-host` run drives
+  it until a project's own rules do. This condition sits in the contract rather than in the
+  shipped rules because a project restating `## Run checks` would not receive a rule added only
+  to the shipped section.
+
+Driving the desktop covers two things, and the skills point here for both:
+
+- **Desktop items.** A "Not verified here" item marked `(desktop)` (`write-handoff` Step 3) is
+  checked only by a run that may drive the desktop, and only where `## Run checks` lets that run
+  check anything: its `launcher=` is in `launchers` and the handoff carries a `run-checks` line.
+  Otherwise it stays under `## Not verified here` for a person.
+- **Desktop commands.** A handoff command marked `(desktop)` runs only in a run that may drive
+  the desktop. **Elsewhere it is skipped, not failed:** it spends no fix attempt, never enters
+  `fixing-check-failures.md`, does not stop the run and does not hold back the commit. The pull
+  request body names each skipped command under `## Not verified here`, with each acceptance
+  criterion it alone proves.
+
+The run alone decides, from its own machine's `## Host`. A handoff carries desktop items and
+commands whatever the investigating machine's `## Host` says.
 
 `## References` is optional too. It routes an issue to the specification documents five
 attended skills read before ruling on intended behaviour - `investigate-issue`,
@@ -497,7 +546,7 @@ diff the correctness review could not read.
 | Entries complete | every operation the section owns is present |
 | Placeholders spelled | `<id>` not `<issue>`; an unrecognised placeholder is passed through literally |
 | Body arrives as a file | each operation taking `<path>` reads the file rather than a string, or sends `<body>` when it is a `tool:` entry |
-| Runs standalone | paste the command with real values into a shell; it must succeed there first. A literal - `none`, `repo-tests`, `closes`, `refs`, `review-wait`, `## Assets`'s `root` - is not a command and is exempt. So is `verify` whatever its value: its sequence may rewrite files |
+| Runs standalone | paste the command with real values into a shell; it must succeed there first. A literal - `none`, `repo-tests`, `closes`, `refs`, `review-wait`, `## Assets`'s `root`, `## Host`'s `desktop` - is not a command and is exempt. So is `verify` whatever its value: its sequence may rewrite files |
 | Tool entries called | call each `tool:` entry of a read operation with real values, since it has no shell form to paste; never call one `baton:setup` Step 4 forbids running |
 | Launcher tools load | for each `## Launcher` entry, the check its notes give passes in the kind of session that launches through it |
 | Agent entries dispatchable | each `agent:` entry names an agent type this session offers, and every `## Launcher` entry that names `allowed_tools` at all names both `Agent` and `Task` |

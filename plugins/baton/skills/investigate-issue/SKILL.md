@@ -254,11 +254,14 @@ nothing further.
 A handoff whose "Not verified here" items a run could check (`write-handoff` Step 3) carries a
 `run-checks` line naming the launcher that will check them, so **for such a handoff, ask which
 launcher here**, before writing it, as a stack does above. One question settles both where a
-handoff is a stack layer too. An item on a native desktop UI is not one a run could check.
+handoff is a stack layer too. A `(desktop)` item counts as one a run could check, whatever this
+machine's `## Host` says: the run decides from its own machine's (`defining-backends.md`,
+`## Host`).
 
 Before taking the answer, report the backend's `## Run checks` `launchers` list
 (`defining-backends.md`), and say that an answer outside it means no `run-checks` line: every
-item then stays under `## Not verified here` for a person.
+item then stays under `## Not verified here` for a person. Where the handoff carries
+`(desktop)` work, say also that it runs only on a machine whose own `## Host` is `dedicated`.
 
 Then, where the answer is in `launchers`, by the chosen entry's `isolation` line:
 
