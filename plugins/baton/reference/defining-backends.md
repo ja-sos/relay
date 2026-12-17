@@ -148,7 +148,7 @@ Runs treat the folder as read-only (`handoff-assets.md`, `## May not do`).
 `## Host` is optional too. It describes the machine the run is on rather than the project, and
 holds a single entry:
 
-- **desktop:** `dedicated`
+- **desktop:** dedicated
 
 `dedicated` claims two things: no person works at this machine's desktop, and sessions on the
 machine can open windows on it. `shared` says the opposite. A missing section, a missing entry

@@ -230,7 +230,7 @@ form `defining-backends.md` gives for `## Host`. Before writing `dedicated`, say
 nobody works at this desktop, and runs on this machine may open windows on it.
 
 ```
-awk '/^## /{s = ($0 == "## Host")} s' ~/.claude/baton.md 2>/dev/null | grep -cE '^- \*\*desktop:\*\* (dedicated|shared)$'
+awk '/^## /{s = ($0 == "## Host")} s' ~/.claude/baton.md 2>/dev/null | grep -cE '^- \*\*desktop:\*\* `?(dedicated|shared)`?$'
 ```
 
 - PASS: `1` where the user asked for the section.
