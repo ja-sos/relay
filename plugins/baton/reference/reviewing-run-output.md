@@ -54,7 +54,7 @@ covers the diff alone.
 
 ## Checking the threads
 
-The collected threads stay out of the `code-review` call, whose inputs `defining-backends.md`
+The collected threads stay out of the `code-review` call, whose inputs `track:backend`
 fixes. Once it returns, check each thread yourself against its five facts, by its latest reply:
 
 - A reply claiming a fix: check the claim against the diff. Where the diff contains the fix,

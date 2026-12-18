@@ -1,13 +1,13 @@
 ---
 name: investigate-issue
-description: Use when a tracker issue needs a cause and an approach before any code is written - taking an issue off the backlog, "investigate #12", an invocation naming no issue at all, or checking whether a filed finding still holds. Verifies the finding at current HEAD, names the cause, reads the specification documents the backend routes the issue to, picks an approach against the issue's constraints and those documents, records it as a handoff on the issue, and starts the implementation run the user picks.
+description: "Use when a tracker issue needs a cause and an approach before any code is written - taking an issue off the backlog, 'investigate #12', 'what should I work on', an invocation naming no issue at all, or checking whether a filed finding still holds. With no issue named, picks the next issue assigned to the user that no handoff covers. Verifies the finding at current HEAD, names the cause, reads the specification documents the backend routes the issue to, picks an approach against the issue's constraints and those documents, records it as a handoff on the issue, and starts the implementation run the user picks."
 ---
 
 # Investigate issue
 
 Work out what is wrong behind one issue and leave the answer on the issue. Applies to an
 issue describing a defect or a proposal. Does not apply to writing the fix, or to filing
-a new issue - `baton:file-issue` covers filing.
+a new issue - `track:file-issue` covers filing.
 
 **Goal:** the issue carries a verified cause and an approach that satisfies the issue and its
 specification documents, so the implementation run builds the right thing without coming back
@@ -17,44 +17,42 @@ The steps below serve this goal. Where following a step as written would work ag
 the user which step and what following it would cost the goal, and let them rule, rather than
 following or skipping it silently.
 
-Every operation named below comes from the backend, its files loaded in the order
-`${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md` "Where overrides live" sets. Load the
-shipped file and run the route check at its top:
+Invoke `track:backend` first. It loads the tracker, forge and review operations named below, and
+says how to run one and when a failed one stops this skill. Then load baton's own settings, in
+the order `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md` "Where overrides live" sets:
 
 ```
-cat ${CLAUDE_PLUGIN_ROOT}/reference/backend-github.md
+sh ${CLAUDE_PLUGIN_ROOT}/scripts/load-settings.sh
 ```
 
-Load `backend-github-gh.md` only where that check selects it:
-
-```
-cat ${CLAUDE_PLUGIN_ROOT}/reference/backend-github-gh.md
-```
-
-Then the project's own files:
-
-```
-cat ~/.claude/baton.md 2>/dev/null
-cat .claude/baton.md 2>/dev/null
-```
-
-Two failures are stops, not fallbacks: an operation this skill names that no loaded file
-defines, and an operation that fails because its tool is missing or unauthenticated - a
-command exiting non-zero, or a named tool the session lacks or cannot authorize. Report
-the operation name, the entry that failed, and
-`${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md`. Never run a command this backend does
-not define.
+Where `load-settings.sh` prints a line starting `STOP:`, that is a stop: report what it printed. An
+operation those settings define stops this skill on the same two failures `track:backend` names,
+and the report names `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md`.
 
 ## Step 1 - Load
 
-Without an issue number, resolve one with `baton:next-issue`, put it and everything it skipped
-to the user, and wait for confirmation before going on. A resolver returning none is a stop,
-not a choice that falls to you.
+Without an issue number, pick one. Run `list-mine` and keep its order. Walking it from the top,
+run `view` on each issue and skip every one whose comments carry the handoff marker:
+
+```
+<!-- claude-handoff -->
+```
+
+Skip it whatever the marker sits in - a handoff, or a pointer into another issue's bundle (no
+fenced header) - and whatever became of the run it scoped. An issue whose handoff carried
+`closes: no` stays open after its pull request merges and keeps its marker, so it stays
+skipped. The first issue with no marker is the one.
+
+Put it to the user by number and title, with every issue skipped above it and what its marker
+sat in: a handoff of its own, with its `closes` value, or a pointer, naming the issue it points
+to and reporting `closes` as unread. Wait for confirmation before going on. Where no issue
+survives, say so, name what was skipped, and stop: picking one anyway is not a choice that
+falls to you.
 
 Run `view` against the issue. An earlier comment may already hold an investigation. Read it
 before starting another.
 
-Run `has-handoff` too. When its output carries the handoff marker, read that handoff, put it
+When its comments carry the handoff marker, read that handoff, put it
 to the user with what it already covers, and go no further without their say-so. That holds where `baton:implement-handoff`
 reported HEAD already satisfying the handoff: what happens to that issue is the user's to
 decide.
@@ -90,15 +88,15 @@ backend's `## Repositories` section gives. A citation resolves against the repos
 to and nothing else.
 
 A citation carries no repository of its own, and the `Found at` line anchors only the
-repository the issue was filed from (`file-issue` Steps 1 and 4). Attribute each citation by
+repository the issue was filed from (`track:file-issue` Steps 1 and 4). Attribute each citation by
 its path, checking it against this checkout and every mapped repository before assigning it. A
 path that resolves in exactly one of them belongs to that one. In this checkout it resolves
 against the `Found at` anchor as above; in a mapped repository there is no anchor, so locate it
 by content, as a citation with no anchor is above. A path resolving in more than one repository
 is ambiguous - say which, and ask rather than picking. A repository the issue cites that
-`## Repositories` has no row for cannot be read from here: name that repository and
-`${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md`, and ask the user for the row before
-going on rather than investigating it blind.
+`## Repositories` has no row for cannot be read from here: name that repository, and ask the
+user for the row, which `/track:setup` writes, before going on rather than investigating it
+blind.
 
 ## Step 2 - Verify
 
@@ -134,14 +132,8 @@ separately and keep it out of this investigation.
 ## Step 4 - Requirements
 
 Read the specification documents the backend routes this issue to, so that Step 5 chooses
-against them as well as against the issue text. The routing is the backend's `## References`
-section, taken from the backend files already loaded, and the reading is the shared procedure:
-
-```
-cat ${CLAUDE_PLUGIN_ROOT}/reference/reference-documents.md
-```
-
-Apply it with this issue as the issue set, its labels and components as `view` printed them in
+against them as well as against the issue text (`track:backend`, "Specification documents").
+Apply that procedure with this issue as the issue set, its labels and components as `view` printed them in
 Step 1, and read the sections that bear on the issue and on the change Step 5 chooses. With no
 section, or no matching row, go on to Step 5; no other step depends on this one.
 
@@ -204,7 +196,7 @@ git branch -a --list '*<n>*'
 ## Step 6 - Record
 
 Write the handoff under `baton:write-handoff`, which posts it to this issue and takes the
-body through `baton:write-deliverables`.
+body through `track:write-deliverables`.
 
 Where the approach settles other issues in the same pull request, name them on the header's
 `issue` line after this one, each with its own `closes` value. This issue stays first, and `write-handoff` Step 1 posts a pointer
@@ -326,7 +318,7 @@ on, named as the upstream repository and the release. Launch none of them.
 Then run `wrap-up` as the last action of the run, with `investigate-issue` as `<skill>` and
 the issue number as `<id>`. `<pr-url>` and `<head-branch>` are empty. It runs where the answer names no
 launcher too. An undefined `wrap-up` reads as `none`, and
-a failed one is reported by name and not retried (`defining-backends.md`, `wrap-up`).
+a failed one is reported by name and not retried (`track:backend`, "Stops").
 
 ## Done
 

@@ -1,6 +1,6 @@
 ---
 name: write-handoff
-description: Use when work has to continue in a session that does not share this context - launching an implementation run in the cloud or in the background, stopping mid-task, or handing work to another person. Posts the handoff to the issue driving the work, and writes the body under write-deliverables.
+description: Use when work has to continue in a session that does not share this context - launching an implementation run in the cloud or in the background, stopping mid-task, or handing work to another person. Posts the handoff to the issue driving the work as a comment, and writes the body under track:write-deliverables.
 ---
 
 # Write handoff
@@ -8,7 +8,7 @@ description: Use when work has to continue in a session that does not share this
 Record one unit of ready work on the issue driving it, written to the **Handoff /
 context note** contract. Applies when the next session starts cold, on a machine that
 need not be this one. Does not apply to a document belonging in the repo, or to an issue
-body - `baton:file-issue` covers issues.
+body - `track:file-issue` covers issues.
 
 **Goal:** a session with none of this context resumes the work and builds what was decided,
 without re-deriving or relitigating it.
@@ -17,38 +17,25 @@ The steps below serve this goal. Where following a step as written would work ag
 the user which step and what following it would cost the goal, and let them rule, rather than
 following or skipping it silently.
 
-Every operation named below comes from the backend, its files loaded in the order
-`${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md` "Where overrides live" sets. Load the
-shipped file and run the route check at its top:
+Invoke `track:backend` first. It loads the tracker, forge and review operations named below, and
+says how to run one and when a failed one stops this skill. Then load baton's own settings, in
+the order `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md` "Where overrides live" sets:
 
 ```
-cat ${CLAUDE_PLUGIN_ROOT}/reference/backend-github.md
+sh ${CLAUDE_PLUGIN_ROOT}/scripts/load-settings.sh
 ```
 
-Load `backend-github-gh.md` only where that check selects it:
+Where `load-settings.sh` prints a line starting `STOP:`, that is a stop: report what it printed. An
+operation those settings define stops this skill on the same two failures `track:backend` names,
+and the report names `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md`.
 
-```
-cat ${CLAUDE_PLUGIN_ROOT}/reference/backend-github-gh.md
-```
-
-Then the project's own files:
-
-```
-cat ~/.claude/baton.md 2>/dev/null
-cat .claude/baton.md 2>/dev/null
-```
-
-Two failures are stops, not fallbacks: an operation this skill names that no loaded file
-defines, and an operation that fails because its tool is missing or unauthenticated - a
-command exiting non-zero, or a named tool the session lacks or cannot authorize. Report
-the operation name, the entry that failed, and
-`${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md`. Never run a command this backend does
-not define.
+Every document below is written under `track:write-deliverables`, naming
+`${CLAUDE_PLUGIN_ROOT}/reference/doc-types.md` as this skill's contract file.
 
 ## Step 1 - Place
 
-The handoff is one record against the issue, posted with `post-handoff` once Steps 2-4 have
-written it. The marker is what `has-handoff` finds. The update follows it, and the handoff
+The handoff is one comment on the issue, posted with `comment` once Steps 2-4 have written it.
+The marker is what a reader of the issue's comments finds. The update follows it, and the handoff
 sits collapsed beneath, labelled as a work order rather than a decision the project has taken:
 
 ````
@@ -73,7 +60,7 @@ Keep the blank lines inside `<details>` as shown.
 
 Where the header names more than one issue, that whole comment goes on the **primary** issue -
 the first entry of `issue` - and every other issue named gets a pointer to it, posted with
-`post-handoff` as well and written to a file of its own:
+`comment` as well and written to a file of its own:
 
 ```
 <!-- claude-handoff -->
@@ -93,7 +80,7 @@ which may carry `closes: yes` and shut it while the other's work is still outsta
 such an issue belongs in the bundle anyway, `closes` for it is `no`.
 
 Work no issue drives has nowhere to anchor. Open the
-issue first; `baton:file-issue` covers that.
+issue first; `track:file-issue` covers that.
 
 Post a second handoff for rework rather than editing the first.
 
@@ -113,7 +100,7 @@ Five optional lines may follow them inside that same block, each written only wh
 value. Their padding is cosmetic - a header is read by line name, not by column:
 
 ```
-category:   <the issue's label matching a row of the backend's ## Categories table>
+category:   <the issue's label matching a row of track's ## Categories table>
 pr-base:    <the branch the pull request opens against>
 next:       <a ## Launcher entry name> <the locator of the layer above>
 assets:     <path> [<path> ...]
@@ -131,14 +118,14 @@ Empty output is a stop: push first, or record a `base` that is pushed.
 `<repo root>` is the current checkout's root - `git rev-parse --show-toplevel` - wherever
 `repo` names the repository this session is in, which is every handoff for a change that
 spans one repository. Where `repo` names another repository, it is that repository's path in
-the backend's `## Repositories` section. A repository with no row there is a stop for this
+`track`'s `## Repositories` section. A repository with no row there is a stop for this
 handoff, and the other handoffs of the same investigation are unaffected.
 
 `issue` names every issue this handoff's pull request settles, separated by spaces, and
 `closes` carries one value per issue in the same order: `issue: 15 16 17` pairs with
 `closes: yes no yes`. Space separation is the `next` line's, below. One value in each is a
 handoff naming one issue. Every entry names an issue in the repository this handoff is posted in,
-which is where `post-handoff` puts the pointers too - not necessarily the `repo` line's
+which is where `comment` puts the pointers too - not necessarily the `repo` line's
 repository, which names where the work goes.
 
 **The two lists must be the same length.**
@@ -152,7 +139,7 @@ and leaves another open writes `yes` for the first and `no` for the second.
 
 `category` is the label the pull request will carry. Read the primary issue's own labels -
 a bundle takes the primary's - keep the one matching
-a row of the backend's `## Categories` table, and write it exactly as that row
+a row of `track`'s `## Categories` table, and write it exactly as that row
 spells it. An issue carrying no such label gets no `category` line.
 
 `pr-base` is for a handoff that is one layer of a stack: its work sits on top of the layer
@@ -163,7 +150,7 @@ That branch is not checked here, unlike `base`.
 
 `next` names the layer above and authorizes starting it; `review-handoff` Step 6 launches it.
 Write two values separated by a space - the name of a `## Launcher` entry the backend defines,
-`local` or `cloud` on the shipped one, and the locator `post-handoff` returned for that
+`local` or `cloud` on the shipped one, and the locator `comment` returned for that
 layer's handoff. Omit the line on the top layer, and on any handoff that is not part of a
 stack; nothing is launched then.
 
@@ -219,7 +206,7 @@ range. Omit the line wherever the body has no "Not verified here" section.
 
 ## Step 3 - Body
 
-Write the body under `baton:write-deliverables`, as a **Handoff / context note**.
+Write the body under `track:write-deliverables`, as a **Handoff / context note**.
 
 A handoff that asks its reader to decide something does not ship. Settle it before posting and fold the answer in.
 Record only what cannot be settled until implementation is under way.
@@ -237,7 +224,7 @@ and hostnames stay banned, an asset's among them.
 says so. Only paths the `assets` line lists may be named this way.
 
 **A reference document is cited, never pointed at.** Where the investigation read documents
-through the backend's `## References` section (`investigate-issue` Step 4), quote each clause
+through `track`'s `## References` section (`investigate-issue` Step 4), quote each clause
 the approach relies on beside the step or criterion it governs, naming the document by its file
 name and the clause by the heading of the section it sits under. The document's path stays
 banned with every other path on this machine: the run reads the handoff, not the drive.
@@ -289,7 +276,7 @@ criterion.
 
 ## Step 4 - Update
 
-Write the update under `baton:write-deliverables` as a separate document.
+Write the update under `track:write-deliverables` as a separate document.
 Its reader is the issue's participants, not the implementation run. It carries the cause, the
 approach chosen and what it rules out, and the next step.
 
@@ -297,7 +284,7 @@ Every claim in the update is one the handoff also makes.
 
 ## Done
 
-`post-handoff` runs once per issue the header names, primary first.
+`comment` runs once per issue the header names, primary first.
 
 A pointer call that fails is a stop, and the report names which issues carry the marker and
 which do not - and the primary locator too. The primary handoff is already posted by then and

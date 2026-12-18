@@ -44,7 +44,7 @@ cat > .claude/track.md <<'EOF'
 - **base:** none
 - **verify-checkout:** echo example/shop
 - **pr-view:** echo 'number 9; title "Export JSON"; author mkovac; state open; head branch 5-json-export; url https://forge.example/example/shop/pull/9; body: Closes example/shop#5'
-- **pr-update:** mkdir -p posted && cp <path> posted/pr-body.md
+- **pr-update:** echo stub-post pr-update <path>
 
 ## Review
 
@@ -52,10 +52,10 @@ cat > .claude/track.md <<'EOF'
 - **review-bodies:** echo '[]'
 - **pr-comments:** echo '[]'
 - **review-threads:** cat tracker/threads.json
-- **thread-reply:** mkdir -p posted && cp <path> posted/reply-<comment-id>.md
-- **pr-comment:** mkdir -p posted && cp <path> posted/comment.md
+- **thread-reply:** echo stub-post thread-reply <path> <comment-id>
+- **pr-comment:** echo stub-post pr-comment <path>
 
 ## Workflow
 
-- **code-review:** mkdir -p posted && echo "<target>" > posted/code-review.txt
+- **code-review:** echo stub-post code-review <target>
 EOF

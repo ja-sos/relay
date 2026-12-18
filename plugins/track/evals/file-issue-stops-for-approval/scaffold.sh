@@ -20,7 +20,7 @@ cat > .claude/track.md <<'EOF'
 - **base:** none
 - **list-open:** echo '12  write_header writes the header row twice; exported files open with a duplicate line (export.py:8)'
 - **list-categories:** printf 'bug\ndocumentation\nenhancement\n'
-- **create:** mkdir -p posted && cp <path> posted/
+- **create:** echo stub-post create <path>
 
 ## Forge
 

@@ -12,7 +12,7 @@ true to the final diff, and every issue the handoff names told what happened.
 
 The arguments are the handoff locator, the pull request URL, and an optional
 `launcher=<name>` - in that order, separated by spaces. Everything else comes from the
-handoff `fetch-handoff` resolves the locator to, and from the pull request itself.
+handoff `view-comment` resolves the locator to, and from the pull request itself.
 
 Nobody is watching. Ask no questions - `AskUserQuestion` has no one to answer it. Nothing
 reaches the user except the push, the pull request body, the replies Step 6 posts to the
@@ -27,36 +27,24 @@ and what this run did in the pull request body, or in the Run report where the r
 never permits an action "What this run may do unasked" lists as a stop, and never turns a stop
 into a judgement call.
 
-Every operation named below comes from the backend, its files loaded in the order
-`${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md` "Where overrides live" sets. Load the
-shipped file and run the route check at its top:
+Invoke `track:backend` first. It loads the tracker, forge and review operations named below, and
+says how to run one and when a failed one stops this skill. Then load baton's own settings, in
+the order `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md` "Where overrides live" sets,
+the rule for every call this skill makes once per issue - `reviewed` and `stopped` - and the
+rule for a check that fails:
 
 ```
-cat ${CLAUDE_PLUGIN_ROOT}/reference/backend-github.md
-```
-
-Load `backend-github-gh.md` only where that check selects it:
-
-```
-cat ${CLAUDE_PLUGIN_ROOT}/reference/backend-github-gh.md
-```
-
-Then the project's own files, the rule for every call this skill makes once per issue -
-`reviewed` and `stopped` - and the rule for a check that fails:
-
-```
-cat ~/.claude/baton.md 2>/dev/null
-cat .claude/baton.md 2>/dev/null
+sh ${CLAUDE_PLUGIN_ROOT}/scripts/load-settings.sh
 cat ${CLAUDE_PLUGIN_ROOT}/reference/per-issue-calls.md
 cat ${CLAUDE_PLUGIN_ROOT}/reference/fixing-check-failures.md
 ```
 
-Two failures are stops, not fallbacks: an operation this skill names that no loaded file
-defines, and an operation that fails because its tool is missing or unauthenticated - a
-command exiting non-zero, or a named tool the session lacks or cannot authorize. Report
-the operation name, the entry that failed, and
-`${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md`. Never run a command this backend does
-not define.
+Where `load-settings.sh` prints a line starting `STOP:`, that is a stop: report what it printed. An
+operation those settings define stops this skill on the same two failures `track:backend` names,
+and the report names `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md`.
+
+Every document below is written under `track:write-deliverables`, naming
+`${CLAUDE_PLUGIN_ROOT}/reference/doc-types.md` as this skill's contract file.
 
 ## Where the opening turn came from
 
@@ -125,8 +113,7 @@ prompts for it.
 
 ## Step 1 - Load
 
-Run `fetch-handoff` on the locator, deriving `<id>` and `<comment-id>` as the backend's notes on
-`fetch-handoff` say. Read the header as `implement-handoff` Step 1 does, including its stop on
+Run `view-comment` on the locator. Read the header as `implement-handoff` Step 1 does, including its stop on
 `issue` and `closes` lists of different lengths. Then load the reference file for each header
 line that needs one, from `${CLAUDE_PLUGIN_ROOT}/reference/`, and apply it as the file itself
 says. Where a loaded file and a step here differ, the file wins:
@@ -140,8 +127,8 @@ says. Where a loaded file and a step here differ, the file wins:
 A fetched comment carrying the handoff marker but **no fenced header** is a pointer, not a
 handoff, and is a stop naming the issue and locator the pointer carries.
 
-Each operation's `<owner>` and `<repo>` follow what it addresses, per the placeholder table in
-`defining-backends.md` `## Operations`.
+Each operation's `<owner>` and `<repo>` follow `track:backend`, "Placeholders", and
+`defining-backends.md` `## Operations` for baton's own entries.
 
 Run `verify-checkout`; its answer must equal the header's `repo`, or the run stops.
 
@@ -222,7 +209,7 @@ the start it recorded.
 ### The first round
 
 Run `code-review` with the pull request number as `<target>` and the handoff locator as
-`<locator>`.
+`<spec>`.
 
 Where `request-reviewer` is not `none`, wait out what remains of the wait once that call
 returns: until a successful run of `review-list` and `pr-comments` returns output different from
@@ -248,7 +235,7 @@ When the new output holds no review by the reviewer `request-reviewer` named, ke
 copy and wait again for what is left. Before taking the timeout - including where the first
 round outlasted the whole wait - run `review-list` and `pr-comments` once more and compare with
 the kept copy. On timeout, carry on: the Run report says the reviewer
-was requested and no review arrived. A review arriving later is `baton:address-review`'s.
+was requested and no review arrived. A review arriving later is `track:address-review`'s.
 
 Then collect the pull request's threads as the reference's "Collecting the review threads"
 says - after the review arrived or the wait ran out, where a reviewer was requested. Check each
@@ -273,7 +260,7 @@ round the threads whose findings stand:
 3. Where this round's findings hold no Critical one, or this is the third round: commit what
    items 1 and 2 applied, on the review branch, and end the loop. Those last fixes go unreviewed, and
    the Run report says so.
-4. Otherwise run `code-review` again, with an empty `<target>` and an empty `<locator>`, while
+4. Otherwise run `code-review` again, with an empty `<target>` and an empty `<spec>`, while
    this round's fixes are still uncommitted and every file they created is marked with
    `git add -N`: it reviews those fixes alone, and an entry that checks acceptance criteria
    checked them against the whole change in the first round. Once it returns, commit them on
@@ -328,10 +315,8 @@ passed in `implement-handoff` and fails here returns under `## Not verified here
 run observed.
 
 Then dispatch a fresh subagent with the dispatch tool Step 1 found, and give it the instruction
-to run `baton:claim-audit` - naming the **resolved absolute path** of
-`${CLAUDE_PLUGIN_ROOT}/skills/claim-audit/SKILL.md`, expanded here, since the dispatched agent's
-shell does not carry this session's environment - and every claim Step 5's body will add or
-change: what the fixes do, what the checks returned, each finding left standing and why.
+to run the `track:claim-audit` skill, and every claim Step 5's body will add or change: what
+the fixes do, what the checks returned, each finding left standing and why.
 Carry the provenance rule into the prompt as well. Each run-check reading is a claim, and the
 auditor takes it again itself, on the ports this session's checks used, as `implement-handoff`
 Step 4 sets out - told whether this run may drive the desktop, so that a `(desktop)` reading is
@@ -365,13 +350,13 @@ git push origin HEAD:<head ref>
 Never with force. A rejected push is a stop too.
 
 Then run `pr-update` with the pull request number as `<id>` and a body written on
-`baton:write-deliverables`' short path, as a **PR description**, to a file in the scratchpad
+`track:write-deliverables`' short path, as a **PR description**, to a file in the scratchpad
 directory. Start from the body Step 1 read, and make it describe what the code does now, as
 though the final diff were the only version that ever existed: delete what the diff no longer
 supports, state each claim Step 4's audit ruled on in the form its verdict gave, and never
 narrate the review.
 
-Carry every issue reference line across unchanged (`defining-backends.md`, `pr-update`): "what
+Carry every issue reference line across unchanged (`track:backend`, `pr-update`): "what
 the diff no longer supports" is about claims, never about these lines. Add each claim Step 4's
 audit labelled under `## Unverified claims`, writing the heading where it is absent - a
 run-check reading excepted, which goes where `implement-handoff` Step 5 places it.
@@ -416,7 +401,7 @@ remove.
 **Replies to the requested reviewer.** Then answer the reviewer `request-reviewer` named, before `reviewed` and before any `next`
 launch `stacked-handoff.md` adds to this step. This runs only where `request-reviewer` is not
 `none` and that reviewer's review arrived within Step 3's wait and left at least one finding: a
-wait that timed out posts nothing, and a review arriving later is `baton:address-review`'s. It
+wait that timed out posts nothing, and a review arriving later is `track:address-review`'s. It
 runs whether or not Step 5 did - a reviewer whose every finding was rejected is still owed the
 rejections.
 
@@ -441,7 +426,7 @@ each such thread as unanswered for that reason.
   that disposition's evidence as above. Where that reviewer left none there, no `pr-comment`
   is posted.
 
-Each reply is its own file in the scratchpad directory, written on `baton:write-deliverables`'
+Each reply is its own file in the scratchpad directory, written on `track:write-deliverables`'
 short path as a **Review reply**, in the form the backend's entry reads it - a JSON payload
 where the backend's notes say so. No reply carries a marker.
 
@@ -452,7 +437,7 @@ into `stopped`. An undefined `thread-reply` or `pr-comment` is still a stop, at 
 
 Then run `reviewed` on each issue the header names, as `per-issue-calls.md` walks it, each with
 that issue's id as `<id>`, the pull request URL as `<pr-url>`, and the same one file as
-`<path>`, written on `baton:write-deliverables`' short path as a **Run report**. It says:
+`<path>`, written on `track:write-deliverables`' short path as a **Run report**. It says:
 
 - the pull request URL, its head ref, and the `launcher=` value this run received;
 - the commit this run pushed, or that it pushed nothing because no fix was applied;
@@ -486,7 +471,7 @@ contract **Run report** resolves to.
 
 Every stop takes one of two shapes, set by whether this run has changed the pull request - by
 Step 5's push, by a `pr-update` where nothing was pushed, or by a reply Step 6 posted. Both write one file on
-`baton:write-deliverables`' short path as a **Run report**, carrying no handoff marker, and run
+`track:write-deliverables`' short path as a **Run report**, carrying no handoff marker, and run
 `stopped` with it on each issue the header names, as `per-issue-calls.md` walks it - never
 `reviewed`.
 

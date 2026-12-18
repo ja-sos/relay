@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: moved-settings-stop
+description: A baton.md still holding settings that moved to track stops the skill, naming every line and what to do with it.
+tags: [settings]
+plugins: ["../..", "../../../track"]
+context:
+  scaffold_script: scaffold.sh
