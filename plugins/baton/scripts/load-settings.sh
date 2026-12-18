@@ -4,7 +4,7 @@ personal="$HOME/.claude/baton.md"
 project=.claude/baton.md
 [ "$personal" -ef "$project" ] && project=
 
-cat "$here/reference/backend-github.md"
+sed -n '/^# Shipped settings$/,$p' "$here/reference/run-config.md"
 for f in "$personal" $project; do
   [ -f "$f" ] || continue
   printf '\n----- %s\n\n' "$f"

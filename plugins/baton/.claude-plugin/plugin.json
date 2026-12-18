@@ -1,6 +1,6 @@
 {
   "name": "baton",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Carry one unit of work from tracker issue to reviewed pull request across sessions that share no context: investigate, hand off, implement, review. Builds on track for tracker, forge and review calls.",
   "author": {
     "name": "ja-sos"

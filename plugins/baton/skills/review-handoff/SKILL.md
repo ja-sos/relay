@@ -29,19 +29,18 @@ into a judgement call.
 
 Invoke `track:backend` first. It loads the tracker, forge and review operations named below, and
 says how to run one and when a failed one stops this skill. Then load baton's own settings, in
-the order `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md` "Where overrides live" sets,
-the rule for every call this skill makes once per issue - `reviewed` and `stopped` - and the
-rule for a check that fails:
+the order `${CLAUDE_PLUGIN_ROOT}/reference/run-config.md` "Where overrides live" sets, the
+format of the handoff this run reads, and the rules every unattended run follows:
 
 ```
 sh ${CLAUDE_PLUGIN_ROOT}/scripts/load-settings.sh
-cat ${CLAUDE_PLUGIN_ROOT}/reference/per-issue-calls.md
-cat ${CLAUDE_PLUGIN_ROOT}/reference/fixing-check-failures.md
+cat ${CLAUDE_PLUGIN_ROOT}/reference/handoff-format.md
+cat ${CLAUDE_PLUGIN_ROOT}/reference/run-rules.md
 ```
 
 Where `load-settings.sh` prints a line starting `STOP:`, that is a stop: report what it printed. An
 operation those settings define stops this skill on the same two failures `track:backend` names,
-and the report names `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md`.
+and the report names `${CLAUDE_PLUGIN_ROOT}/reference/run-config.md`.
 
 Every document below is written under `track:write-deliverables`, naming
 `${CLAUDE_PLUGIN_ROOT}/reference/doc-types.md` as this skill's contract file.
@@ -74,61 +73,15 @@ That file is read, never `baton:self-review` invoked.
 
 ## What this run may do unasked
 
-These need no confirmation:
-
-- `git add`, `git commit`, and `git push origin HEAD:<head ref>` to the pull request's head
-  branch, which Step 1 reads off the pull request.
-- `EnterWorktree` at Step 2, and `ExitWorktree` at Step 6 - `remove` with
-  `discard_changes: true` once that step's checks pass, `keep` otherwise.
-- `request-reviewer` on that pull request, once, at Step 3.
-- `pr-update` on that pull request.
-- `thread-reply` on each review thread of that pull request whose first comment the reviewer
-  `request-reviewer` named wrote, and one `pr-comment` on that pull request answering that
-  reviewer's findings from `review-bodies` and `pr-comments` - both at Step 6, and only where
-  that reviewer left findings.
-- `reviewed` and `stopped` on **each issue the header names**, one call per issue.
-- Dispatching the subagents its review needs - Step 4's claim audit, and a reviewer an
-  `agent:` entry in `code-review` names. They read and report; nothing they return reaches the
-  tracker or the forge except through a step above.
-- Starting and stopping the processes a run check needs - the application, a browser, a
-  driver - under the backend's `## Run checks` rules, in Step 4 and in its audit.
-- Driving the desktop - running a `(desktop)` command, and checking or re-reading a
-  `(desktop)` item - where this run may drive it (`defining-backends.md`, `## Host`).
-
-Everything else is a stop rather than a judgement call:
-
-- Force-push, in any form - `--force`, `--force-with-lease`, a `+` refspec.
-- Pushing to any branch but the pull request's head branch.
-- Merging the pull request, marking a draft ready, closing it, or adding a reviewer beyond what
-  `request-reviewer` names.
-- Writing to a review thread or a pull request comment, except the replies to the requested
-  reviewer's findings listed above. A thread anyone else opened gets no reply.
-- `started` or `published` on any issue.
-
-Those are actions. A judgement this run can make on the evidence - whether a finding holds,
-which fix the code supports - is one it must make rather than end the turn over.
-
-This clears the policy, not the harness: a repo whose permission list omits a command still
-prompts for it.
+`run-rules.md`, "What a run may do unasked", lists what this run may do under this skill's
+name. Everything it does not list is a stop rather than a judgement call.
 
 ## Step 1 - Load
 
-Run `view-comment` on the locator. Read the header as `implement-handoff` Step 1 does, including its stop on
-`issue` and `closes` lists of different lengths. Then load the reference file for each header
-line that needs one, from `${CLAUDE_PLUGIN_ROOT}/reference/`, and apply it as the file itself
-says. Where a loaded file and a step here differ, the file wins:
-
-| Where the header carries | Load |
-|---|---|
-| a `pr-base` line or a `next` line | `stacked-handoff.md` |
-| an `assets` line | `handoff-assets.md` |
-| more than one entry on its `issue` line | `bundled-issues.md` |
-
-A fetched comment carrying the handoff marker but **no fenced header** is a pointer, not a
-handoff, and is a stop naming the issue and locator the pointer carries.
+Read the handoff as `handoff-format.md`, "Reading a handoff", says.
 
 Each operation's `<owner>` and `<repo>` follow `track:backend`, "Placeholders", and
-`defining-backends.md` `## Operations` for baton's own entries.
+`run-config.md` `## Operations` for baton's own entries.
 
 Run `verify-checkout`; its answer must equal the header's `repo`, or the run stops.
 
@@ -214,7 +167,7 @@ Run `code-review` with the pull request number as `<target>` and the handoff loc
 Where `request-reviewer` is not `none`, wait out what remains of the wait once that call
 returns: until a successful run of `review-list` and `pr-comments` returns output different from
 the kept copy, or until `review-wait` minutes have passed since the wait's start, capped at 60
-(`defining-backends.md`, `## Operations`). The wait takes one of two forms, picked by how this
+(`run-config.md`, `## Operations`). The wait takes one of two forms, picked by how this
 backend defines `review-list` and `pr-comments`:
 
 - **Both a single shell command.** Run a POSIX `sh` loop through Bash with
@@ -253,13 +206,13 @@ round the threads whose findings stand:
 1. Apply every Critical and Important finding the run can fix. Apply a Minor one only where
    the fix is smaller than the paragraph explaining why it was left.
 2. Run the handoff's commands. A failure is fixed and the commands re-run, at every turn of
-   the loop, as `${CLAUDE_PLUGIN_ROOT}/reference/fixing-check-failures.md` bounds it; what that
+   the loop, as `run-rules.md`, "Check failures", bounds it; what that
    file makes a stop is one. A `(desktop)` command runs only where this run may drive the
-   desktop, and is skipped otherwise, as `implement-handoff` Step 3 sets out. `verify` waits
+   desktop, and is skipped otherwise (`run-config.md`, `## Host`). `verify` waits
    for Step 4.
-3. Where this round's findings hold no Critical one, or this is the third round: commit what
-   items 1 and 2 applied, on the review branch, and end the loop. Those last fixes go unreviewed, and
-   the Run report says so.
+3. Where this round's findings hold no Critical one, or this is the third round: commit what items 1
+   and 2 applied, on the review branch, and end the loop. Those last fixes go unreviewed, and the
+   Run report says so.
 4. Otherwise run `code-review` again, with an empty `<target>` and an empty `<spec>`, while
    this round's fixes are still uncommitted and every file they created is marked with
    `git add -N`: it reviews those fixes alone, and an entry that checks acceptance criteria
@@ -293,37 +246,18 @@ writes no body - a loop that applied nothing and left no finding standing.
 
 Over the tip of the review branch, with nothing uncommitted, run `verify`, commit on the review
 branch any file it rewrote, then run the handoff's commands, skipping a `(desktop)` command
-where this run may not drive the desktop (`implement-handoff` Step 3). A failure is fixed and
+where this run may not drive the desktop (`run-config.md`, `## Host`). A failure is fixed and
 the sequence
-re-run from `verify`, as `${CLAUDE_PLUGIN_ROOT}/reference/fixing-check-failures.md` bounds it;
+re-run from `verify`, as `run-rules.md`, "Check failures", bounds it;
 what that file makes a stop is one. The push in
 Step 5 never carries a tree these checks did not pass on.
 
-**Run checks.** Once those pass, and only where `defining-backends.md`, `## Run checks`, lets
-this run execute them - its `launcher=` value in the `launchers` list **and** a `run-checks`
-line in the header - run the handoff's whole "Not verified here" list over that same tip: every
-item the handoff wrote, not only those the pull request body still lists. Run them in this
-session, through Claude Code's `run` skill with the section's `driver`, reading the state each
-item names, on the ports `implement-handoff` Step 3 sets out, and stop every process they
-started. A `(desktop)` item runs only where this run may drive the desktop
-(`defining-backends.md`, `## Host`), and otherwise stays for a person. They are skipped
-wherever the checks above are skipped.
+Run checks follow once those pass, as `run-rules.md`, "Run checks", sets out for this skill.
 
-**A run check is not a check failure here either**: a failing or undrivable item never enters
-`fixing-check-failures.md` and never stops the run. Step 5 places each result. An item that
-passed in `implement-handoff` and fails here returns under `## Not verified here` with what this
-run observed.
-
-Then dispatch a fresh subagent with the dispatch tool Step 1 found, and give it the instruction
-to run the `track:claim-audit` skill, and every claim Step 5's body will add or change: what
-the fixes do, what the checks returned, each finding left standing and why.
-Carry the provenance rule into the prompt as well. Each run-check reading is a claim, and the
-auditor takes it again itself, on the ports this session's checks used, as `implement-handoff`
-Step 4 sets out - told whether this run may drive the desktop, so that a `(desktop)` reading is
-retaken under the same rule; a reading it cannot take again is LABELLED unverified.
-
-The audit's verdict decides what the body may say, by the verdict table in `implement-handoff`
-Step 4. A dispatch that fails is a stop.
+Then run the claim audit `run-rules.md`, "The claim audit", sets out, over every claim Step 5's
+body will add or change: what the fixes do, what the checks returned, each finding left standing
+and why. Carry the provenance rule into the prompt as well. The audit's verdict decides what the
+body may say, by that section's verdict table.
 
 ## Step 5 - Push and update the pull request
 
@@ -359,12 +293,13 @@ narrate the review.
 Carry every issue reference line across unchanged (`track:backend`, `pr-update`): "what
 the diff no longer supports" is about claims, never about these lines. Add each claim Step 4's
 audit labelled under `## Unverified claims`, writing the heading where it is absent - a
-run-check reading excepted, which goes where `implement-handoff` Step 5 places it.
+run-check reading excepted, which goes where `run-rules.md`, "Placing run-check results",
+places it.
 
-Where Step 4 ran run checks, place every item of the handoff's "Not verified here" list by
-its result here, as `implement-handoff` Step 5 places them: a reading that passed and that the
-audit ACCEPTED is stated in the body and the item leaves `## Not verified here`; a failing or
-undrivable item stays there, or returns there, with what this run observed.
+Where Step 4 ran run checks, place every item of the handoff's "Not verified here" list by its
+result here, as `run-rules.md`, "Placing run-check results", places them: a reading that passed and
+that the audit ACCEPTED is stated in the body and the item leaves `## Not verified here`; a failing
+or undrivable item stays there, or returns there, with what this run observed.
 
 Where Step 4 ran the handoff's commands, each `(desktop)` command it skipped stands under
 `## Not verified here` with each criterion it alone proves, and one that passed leaves it.
@@ -398,12 +333,12 @@ Where a launcher started the session in a worktree of its own - Step 2 skipped `
 alone - the call is `keep` and nothing further is asked: that worktree is the launcher's to
 remove.
 
-**Replies to the requested reviewer.** Then answer the reviewer `request-reviewer` named, before `reviewed` and before any `next`
-launch `stacked-handoff.md` adds to this step. This runs only where `request-reviewer` is not
-`none` and that reviewer's review arrived within Step 3's wait and left at least one finding: a
-wait that timed out posts nothing, and a review arriving later is `track:address-review`'s. It
-runs whether or not Step 5 did - a reviewer whose every finding was rejected is still owed the
-rejections.
+**Replies to the requested reviewer.** Then answer the reviewer `request-reviewer` named, before
+`reviewed` and before any `next` launch `stacked-handoff.md` adds to this step. This runs only where
+`request-reviewer` is not `none` and that reviewer's review arrived within Step 3's wait and left at
+least one finding: a wait that timed out posts nothing, and a review arriving later is
+`track:address-review`'s. It runs whether or not Step 5 did - a reviewer whose every finding was
+rejected is still owed the rejections.
 
 The reviewer's login is the author login on the review Step 3's wait took as that reviewer's
 arrival - a review in `review-list` that the copy kept before `request-reviewer` ran does not
@@ -435,8 +370,8 @@ the operation, the thread or comment it answered and the error, go on to the nex
 `reviewed`. By here the push and the body have landed, and a stop would only turn `reviewed`
 into `stopped`. An undefined `thread-reply` or `pr-comment` is still a stop, at Step 1.
 
-Then run `reviewed` on each issue the header names, as `per-issue-calls.md` walks it, each with
-that issue's id as `<id>`, the pull request URL as `<pr-url>`, and the same one file as
+Then run `reviewed` on each issue the header names, as `run-rules.md`, "Per-issue calls", walks it,
+each with that issue's id as `<id>`, the pull request URL as `<pr-url>`, and the same one file as
 `<path>`, written on `track:write-deliverables`' short path as a **Run report**. It says:
 
 - the pull request URL, its head ref, and the `launcher=` value this run received;
@@ -450,10 +385,10 @@ that issue's id as `<id>`, the pull request URL as `<pr-url>`, and the same one 
 - every finding every round collected, each with its severity and its disposition, and every
   thread with its disposition and the evidence that settled it;
 - each check failure, in the loop or in Step 4, and the fix applied for it, as
-  `fixing-check-failures.md` records them;
+  `run-rules.md`, "Check failures", records them;
 - that the loop's last fixes went unreviewed, where its last round applied any, and so did any
   file `verify` rewrote in Step 4 and every check fix no later round covered, as
-  `fixing-check-failures.md` sets that;
+  `run-rules.md`, "Check failures", sets that;
 - whether run checks ran over the tip, and where they did not, why;
 - whether the pull request body carries `## Not verified here` or `## Unverified claims`,
   pointing to each heading present without repeating its entries;
@@ -461,7 +396,7 @@ that issue's id as `<id>`, the pull request URL as `<pr-url>`, and the same one 
 
 **A Run report from this run never carries `<!-- claude-handoff -->`, not even quoted.** It
 opens with the final-report marker for `reviewed`, and a Stopping file with the one for
-`stopped` (`per-issue-calls.md`).
+`stopped` (`run-rules.md`, "Per-issue calls").
 
 The findings, their dispositions, the thread dispositions, the check failures with their fixes,
 the external review's outcome and the replies posted or failed are required content whatever
@@ -469,11 +404,11 @@ contract **Run report** resolves to.
 
 ## Stopping
 
-Every stop takes one of two shapes, set by whether this run has changed the pull request - by
-Step 5's push, by a `pr-update` where nothing was pushed, or by a reply Step 6 posted. Both write one file on
-`track:write-deliverables`' short path as a **Run report**, carrying no handoff marker, and run
-`stopped` with it on each issue the header names, as `per-issue-calls.md` walks it - never
-`reviewed`.
+Every stop takes one of two shapes, set by whether this run has changed the pull request - by Step
+5's push, by a `pr-update` where nothing was pushed, or by a reply Step 6 posted. Both write one
+file on `track:write-deliverables`' short path as a **Run report**, carrying no handoff marker, and
+run `stopped` with it on each issue the header names, as `run-rules.md`, "Per-issue calls", walks it
+- never `reviewed`.
 
 - Before that: push nothing and leave the pull request as it was. The file names the step,
   what stopped it, and the pull request URL.
@@ -483,14 +418,14 @@ Step 5's push, by a `pr-update` where nothing was pushed, or by a reply Step 6 p
   step and what stopped it. A stop in `pr-update` after a push leaves a body describing the diff
   before those fixes, and the file says so.
 
-**The file carries the review as far as it got.** Every finding judged so far takes its
-disposition, and every finding collected but never judged is unresolved, with "run stopped" as
-what blocks the call. A fix not on `origin` is not applied, whether uncommitted or committed on
-the review branch: mark it unresolved with what stopped the run. A stop before Step 3 has
-collected no findings and says nothing about them. It also names each check failure and each
-fix attempt made so far, as `fixing-check-failures.md` records them, and whether `origin` holds
-each fix. A stop before Step 6's replies says no reply was posted; a stop after they began names
-each reply that posted. This is required content under any contract, the same as Step 6's.
+**The file carries the review as far as it got.** Every finding judged so far takes its disposition,
+and every finding collected but never judged is unresolved, with "run stopped" as what blocks the
+call. A fix not on `origin` is not applied, whether uncommitted or committed on the review branch:
+mark it unresolved with what stopped the run. A stop before Step 3 has collected no findings and
+says nothing about them. It also names each check failure and each fix attempt made so far, as
+`run-rules.md`, "Check failures", records them, and whether `origin` holds each fix. A stop before
+Step 6's replies says no reply was posted; a stop after they began names each reply that posted.
+This is required content under any contract, the same as Step 6's.
 
 No stop calls `ExitWorktree`. The file names `.claude/worktrees/<name>` and the review branch
 wherever the worktree still stands: whatever was not pushed is in that directory.

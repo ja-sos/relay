@@ -18,7 +18,7 @@ following or skipping it silently.
 
 Invoke `track:backend` first. It loads the tracker, forge and review operations named below, and
 says how to run one and when a failed one stops this skill. Then load baton's own settings, in
-the order `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md` "Where overrides live" sets:
+the order `${CLAUDE_PLUGIN_ROOT}/reference/run-config.md` "Where overrides live" sets:
 
 ```
 sh ${CLAUDE_PLUGIN_ROOT}/scripts/load-settings.sh
@@ -26,7 +26,7 @@ sh ${CLAUDE_PLUGIN_ROOT}/scripts/load-settings.sh
 
 Where `load-settings.sh` prints a line starting `STOP:`, that is a stop: report what it printed. An
 operation those settings define stops this skill on the same two failures `track:backend` names,
-and the report names `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md`.
+and the report names `${CLAUDE_PLUGIN_ROOT}/reference/run-config.md`.
 
 Every document below is written under `track:write-deliverables`, naming
 `${CLAUDE_PLUGIN_ROOT}/reference/doc-types.md` as this skill's contract file.
@@ -59,20 +59,21 @@ threads" says. Where there is no pull request, or it carries no threads, this st
 nothing and Step 1 reviews the target above alone.
 
 With a pull request settled, resolve its **spec** - the issues it delivers and the handoff it
-was built from, where either exists - by the shared procedure:
+was built from, where either exists - by the procedure in `handoff-format.md`, "Which handoff
+binds a pull request":
 
 ```
-cat ${CLAUDE_PLUGIN_ROOT}/reference/resolving-the-spec.md
+cat ${CLAUDE_PLUGIN_ROOT}/reference/handoff-format.md
 ```
 
 Where there is no pull request, there is no spec.
 
-Then read the specification documents `track`'s `## References` section routes the spec's
-issues to (`track:backend`, "Specification documents"). The issue set is the spec's issues, each matched in its own repository with the labels and
-components its `view` printed; where the spec holds no issue, it is that procedure's issue-less
-entry. With no section, or no matching row, Step 1 runs as it would without this paragraph. A
-stop while reading them ends the review: report it, then run `wrap-up` as Step 5
-gives it.
+Then read the specification documents `track`'s `## References` section routes the spec's issues to
+(`track:backend`, "Specification documents"). The issue set is the spec's issues, each matched in
+its own repository with the labels and components its `view` printed; where the spec holds no issue,
+it is that procedure's issue-less entry. With no section, or no matching row, Step 1 runs as it
+would without this paragraph. A stop while reading them ends the review: report it, then run
+`wrap-up` as Step 5 gives it.
 
 State the resolved spec - each issue id, the binding handoff's locator, or the issue it sits
 on where the output carries no address, and each document read by its file name - before
@@ -204,8 +205,8 @@ keep it in the body with the severity and evidence Step 2 settled and that it st
 the handoff's scope, file it with `track:file-issue`, or whatever else they say. This skill
 sets no default for it and never decides for them, so its row proposes nothing.
 
-Stopping is this step's required outcome, not a failure to finish. Applying a fix in the same turn as the findings does not
-satisfy the gate, whatever text precedes it.
+Stopping is this step's required outcome, not a failure to finish. Applying a fix in the same turn
+as the findings does not satisfy the gate, whatever text precedes it.
 
 ## Step 4 - Apply and verify
 

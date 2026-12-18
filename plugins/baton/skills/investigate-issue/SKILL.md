@@ -19,7 +19,7 @@ following or skipping it silently.
 
 Invoke `track:backend` first. It loads the tracker, forge and review operations named below, and
 says how to run one and when a failed one stops this skill. Then load baton's own settings, in
-the order `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md` "Where overrides live" sets:
+the order `${CLAUDE_PLUGIN_ROOT}/reference/run-config.md` "Where overrides live" sets:
 
 ```
 sh ${CLAUDE_PLUGIN_ROOT}/scripts/load-settings.sh
@@ -27,7 +27,7 @@ sh ${CLAUDE_PLUGIN_ROOT}/scripts/load-settings.sh
 
 Where `load-settings.sh` prints a line starting `STOP:`, that is a stop: report what it printed. An
 operation those settings define stops this skill on the same two failures `track:backend` names,
-and the report names `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md`.
+and the report names `${CLAUDE_PLUGIN_ROOT}/reference/run-config.md`.
 
 ## Step 1 - Load
 
@@ -52,16 +52,15 @@ falls to you.
 Run `view` against the issue. An earlier comment may already hold an investigation. Read it
 before starting another.
 
-When its comments carry the handoff marker, read that handoff, put it
-to the user with what it already covers, and go no further without their say-so. That holds where `baton:implement-handoff`
-reported HEAD already satisfying the handoff: what happens to that issue is the user's to
-decide.
+When its comments carry the handoff marker, read that handoff, put it to the user with what it
+already covers, and go no further without their say-so. That holds where `baton:implement-handoff`
+reported HEAD already satisfying the handoff: what happens to that issue is the user's to decide.
 
-**The marker may sit in a pointer rather than in a handoff.** An issue bundled into another
-issue's handoff carries a pointer: a comment carrying the marker and no fenced header
-(`write-handoff` Step 1). Follow it: run `view` against the issue the pointer names and read
-the handoff there, then put that handoff to the user as the one covering this issue, naming the
-primary issue and quoting the locator the pointer carried.
+**The marker may sit in a pointer rather than in a handoff.** An issue bundled into another issue's
+handoff carries a pointer: a comment carrying the marker and no fenced header (`handoff-format.md`,
+"Pointers"). Follow it: run `view` against the issue the pointer names and read the handoff there,
+then put that handoff to the user as the one covering this issue, naming the primary issue and
+quoting the locator the pointer carried.
 
 Where that issue carries more than one handoff, put them all to the user with the pointer's
 locator beside them and let the user say which one binds.
@@ -131,11 +130,11 @@ separately and keep it out of this investigation.
 
 ## Step 4 - Requirements
 
-Read the specification documents the backend routes this issue to, so that Step 5 chooses
-against them as well as against the issue text (`track:backend`, "Specification documents").
-Apply that procedure with this issue as the issue set, its labels and components as `view` printed them in
-Step 1, and read the sections that bear on the issue and on the change Step 5 chooses. With no
-section, or no matching row, go on to Step 5; no other step depends on this one.
+Read the specification documents the backend routes this issue to, so that Step 5 chooses against
+them as well as against the issue text (`track:backend`, "Specification documents"). Apply that
+procedure with this issue as the issue set, its labels and components as `view` printed them in Step
+1, and read the sections that bear on the issue and on the change Step 5 chooses. With no section,
+or no matching row, go on to Step 5; no other step depends on this one.
 
 A stop under that file ends the investigation as Step 2's stops do: run `wrap-up` as the last
 action of the run, with the arguments Step 7 gives it.
@@ -181,8 +180,8 @@ its change needs from the repositories below it:
 | nothing another repository has yet to publish | **unheld** - Step 7 launches it |
 | another repository's next *published* version - a release, not a branch | **held** - Step 7 reports it, and a person launches it once that release exists |
 
-The dependency is between repositories, so a stack does not express it (`write-handoff` Step 2,
-"Both lines are single-repository").
+The dependency is between repositories, so a stack does not express it (`handoff-format.md`,
+"The header", "Both lines are single-repository").
 
 Order the repositories by that dependency: contracts before what is built on them. That order
 is what Step 6 puts `closes: yes` at the end of and what Step 7 reports.
@@ -198,15 +197,15 @@ git branch -a --list '*<n>*'
 Write the handoff under `baton:write-handoff`, which posts it to this issue and takes the
 body through `track:write-deliverables`.
 
-Where the approach settles other issues in the same pull request, name them on the header's
-`issue` line after this one, each with its own `closes` value. This issue stays first, and `write-handoff` Step 1 posts a pointer
-to it on each of the others. Bundle only issues this investigation actually covered; one that
-merely looks related is a separate investigation, and `closes: no` is the answer wherever a
-bundled issue keeps work beyond this change.
+Where the approach settles other issues in the same pull request, name them on the header's `issue`
+line after this one, each with its own `closes` value. This issue stays first, and `write-handoff`
+Step 1 posts a pointer to it on each of the others. Bundle only issues this investigation actually
+covered; one that merely looks related is a separate investigation, and `closes: no` is the answer
+wherever a bundled issue keeps work beyond this change.
 
-**Every issue on that line lives in the repository this one does** (`write-handoff` Step 2).
-An issue in another repository takes a handoff of its own, which the split below writes where
-the change spans repositories.
+**Every issue on that line lives in the repository this one does** (`handoff-format.md`, "The
+header"). An issue in another repository takes a handoff of its own, which the split below writes
+where the change spans repositories.
 
 Its `base` is the HEAD that Step 2 reproduced against and Step 3 named the cause at.
 
@@ -215,8 +214,8 @@ the handoff's `assets` line.** What decides the line is what the run needs, not 
 session happened to open: a file identified here and never read is still a file the run has to
 have, and one read here that the plan has already extracted everything from is not.
 
-List the paths relative to that root, and list only what the implementation needs. Omit the line where the work needs nothing outside the
-repository, which is the usual case.
+List the paths relative to that root, and list only what the implementation needs. Omit the line
+where the work needs nothing outside the repository, which is the usual case.
 
 **One handoff per affected repository.** Where Step 5 named more than one, post one handoff
 for each, held and unheld alike, in this same investigation. Each handoff's `repo` names its
@@ -228,10 +227,10 @@ is recorded so its reader can tell.
 `closes: yes` goes on the one handoff launched last - the top of Step 5's dependency order,
 whose pull request finishes the issue - and every other handoff gets `closes: no`.
 
-Where Step 5 split the work into a stack of pull requests, each layer is its own handoff. Post
-the layers top first, as `write-handoff` `## Done` requires, with `next` and `pr-base` as its
-Step 2 defines them. Where any layer of the stack carries `assets`, `write-handoff` Step 2
-constrains the launcher; say so when reporting the entries below.
+Where Step 5 split the work into a stack of pull requests, each layer is its own handoff. Post the
+layers top first, as `write-handoff` `## Done` requires, with `next` and `pr-base` as
+`handoff-format.md`, "The header", defines them. Where any layer of the stack carries `assets`,
+`write-handoff` Step 2 constrains the launcher; say so when reporting the entries below.
 
 A `next` line also names the `## Launcher` entry that starts the layer above, so **for a
 stack, ask which launcher here** rather than at Step 7 - the answer is written into every
@@ -247,11 +246,11 @@ A handoff whose "Not verified here" items a run could check (`write-handoff` Ste
 `run-checks` line naming the launcher that will check them, so **for such a handoff, ask which
 launcher here**, before writing it, as a stack does above. One question settles both where a
 handoff is a stack layer too. A `(desktop)` item counts as one a run could check, whatever this
-machine's `## Host` says: the run decides from its own machine's (`defining-backends.md`,
+machine's `## Host` says: the run decides from its own machine's (`run-config.md`,
 `## Host`).
 
 Before taking the answer, report the backend's `## Run checks` `launchers` list
-(`defining-backends.md`), and say that an answer outside it means no `run-checks` line: every
+(`run-config.md`), and say that an answer outside it means no `run-checks` line: every
 item then stays under `## Not verified here` for a person. Where the handoff carries
 `(desktop)` work, say also that it runs only on a machine whose own `## Host` is `dedicated`.
 
@@ -262,9 +261,8 @@ Then, where the answer is in `launchers`, by the chosen entry's `isolation` line
   1. Run `list-open`, then `view` on each open issue, and read every handoff it carries - the
      comments holding the handoff marker. A handoff is **live** where its header carries a
      `run-checks` line and no comment on that issue opens with the final-report marker
-     `<!-- claude-run-report:` and names that handoff's locator on its second line
-     (`per-issue-calls.md`). A live handoff holds the port range on its line, waiting or
-     running alike.
+     `<!-- claude-run-report:` and names that handoff's locator on its second line (`run-rules.md`,
+     "Per-issue calls"). A live handoff holds the port range on its line, waiting or running alike.
   2. Run `claude agents --json` on the machine the runs will use. Its elements carry no prompt,
      so no handoff locator: a session whose `cwd` lies under `.claude/worktrees/<issue>-<6 hex>`
      or `.claude/worktrees/<issue>-review-<6 hex>` names its primary issue. Such a session holds
@@ -295,14 +293,14 @@ that answer and ask again for nothing.
 
 The entry takes `<skill>` and `<args>`: launch `implement-handoff`, with the locator Step 6
 returned as `<args>`. The run launches its reviewer through the same entry
-(`defining-backends.md` `## Sections`), so the answer also chooses where the reviewer runs.
+(`run-config.md` `## Sections`), so the answer also chooses where the reviewer runs.
 
 **Run the chosen entry's launch check before launching.** That is the read-only check the
 entry's notes give, the one `implement-handoff` Step 1 runs. Where it fails - for `cloud`, a
 session carrying `create_session` that runs in neither `auto` nor `bypassPermissions`, or
 cannot tell its mode - report the failure and launch nothing.
 
-**A handoff carrying `assets` cannot run under `cloud`** (`backend-github.md` `## Launcher`),
+**A handoff carrying `assets` cannot run under `cloud`** (`run-config.md` `## Launcher`),
 and the report says so. Report `local` as the shipped entry that resolves those paths, name any
 entry of the project's own that starts the run on a machine defining the root, and where the
 answer is `cloud` all the same, say what will happen before taking it. A handoff with no
@@ -315,10 +313,10 @@ on, named as the upstream repository and the release. Launch none of them.
 
 **A stack is launched once, at the bottom.** Start the bottom layer alone and nothing else.
 
-Then run `wrap-up` as the last action of the run, with `investigate-issue` as `<skill>` and
-the issue number as `<id>`. `<pr-url>` and `<head-branch>` are empty. It runs where the answer names no
-launcher too. An undefined `wrap-up` reads as `none`, and
-a failed one is reported by name and not retried (`track:backend`, "Stops").
+Then run `wrap-up` as the last action of the run, with `investigate-issue` as `<skill>` and the
+issue number as `<id>`. `<pr-url>` and `<head-branch>` are empty. It runs where the answer names no
+launcher too. An undefined `wrap-up` reads as `none`, and a failed one is reported by name and not
+retried (`track:backend`, "Stops").
 
 ## Done
 

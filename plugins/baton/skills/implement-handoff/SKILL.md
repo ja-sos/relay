@@ -24,19 +24,18 @@ into a judgement call.
 
 Invoke `track:backend` first. It loads the tracker, forge and review operations named below, and
 says how to run one and when a failed one stops this skill. Then load baton's own settings, in
-the order `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md` "Where overrides live" sets,
-the rule for every call this skill makes once per issue - `started`, `published` and `stopped` -
-and the rule for a check that fails:
+the order `${CLAUDE_PLUGIN_ROOT}/reference/run-config.md` "Where overrides live" sets, the
+format of the handoff this run reads, and the rules every unattended run follows:
 
 ```
 sh ${CLAUDE_PLUGIN_ROOT}/scripts/load-settings.sh
-cat ${CLAUDE_PLUGIN_ROOT}/reference/per-issue-calls.md
-cat ${CLAUDE_PLUGIN_ROOT}/reference/fixing-check-failures.md
+cat ${CLAUDE_PLUGIN_ROOT}/reference/handoff-format.md
+cat ${CLAUDE_PLUGIN_ROOT}/reference/run-rules.md
 ```
 
 Where `load-settings.sh` prints a line starting `STOP:`, that is a stop: report what it printed. An
 operation those settings define stops this skill on the same two failures `track:backend` names,
-and the report names `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md`.
+and the report names `${CLAUDE_PLUGIN_ROOT}/reference/run-config.md`.
 
 Every document below is written under `track:write-deliverables`, naming
 `${CLAUDE_PLUGIN_ROOT}/reference/doc-types.md` as this skill's contract file.
@@ -54,66 +53,12 @@ code decides: re-cut the approach against what the tree shows and carry on.
 
 ## What this run may do unasked
 
-These need no confirmation:
-
-- `git add`, `git commit` and `git push -u origin <branch>` on the branch the handoff names,
-  or on the name Step 2 substitutes where that branch already exists.
-- `EnterWorktree` at Step 2, and `ExitWorktree` at Step 6 or at Step 2's no-change exit -
-  `remove` with `discard_changes: true` once that step's checks pass, `keep` otherwise.
-- `pr-create` on that branch; `started`, `published` and `stopped` on **each issue the header
-  names**, one call per issue.
-- The `## Launcher` entry `launcher=` names, run once at Step 6 to start
-  `/baton:review-handoff <locator> <pr-url>` on the pull request Step 5 opened.
-- Dispatching the subagents this run needs - Step 3's run-check subagent, Step 4's claim
-  audit, and that same audit over Step 2's no-change evidence. They read and report; nothing
-  they return reaches the tracker or the forge except through a step above.
-- Starting and stopping the processes a run check needs - the application, a browser, a
-  driver - under the backend's `## Run checks` rules, in Step 3 and in Step 4's audit.
-- Driving the desktop - running a `(desktop)` command, and checking or re-reading a
-  `(desktop)` item - where this run may drive it (`defining-backends.md`, `## Host`).
-- Deviating from the handoff's approach where the code contradicts it, so long as Step 5's
-  body names the deviation.
-
-Everything else is a stop rather than a judgement call:
-
-- Force-push, in any form.
-- Pushing to the default branch, or to any branch the handoff does not name.
-- Merging the pull request, marking a draft ready, or adding a reviewer.
-
-Those are actions. A judgement this run can make on the evidence - which approach the code
-supports - is one it must make rather than end the turn over.
-
-This clears the policy, not the harness: a repo whose permission list omits a command still
-prompts for it.
+`run-rules.md`, "What a run may do unasked", lists what this run may do under this skill's
+name. Everything it does not list is a stop rather than a judgement call.
 
 ## Step 1 - Load
 
-Run `view-comment` on the locator. The handoff's header
-carries the lines `write-handoff` Step 2 defines; an absent optional line is not a stop.
-Where `category` or `pr-base` is absent, `<category>` and `<pr-base>` take the values
-`defining-backends.md`, `## Operations`, gives them.
-
-A fetched comment carrying the handoff marker but **no fenced header** is a `write-handoff`
-Step 1 pointer, not a handoff. It is a stop. Name the issue and locator the pointer carries -
-that is the handoff to run.
-
-Then load the reference file for each header line that needs one, from
-`${CLAUDE_PLUGIN_ROOT}/reference/`, and apply it as the file itself says. Where a loaded file and
-a step here differ, the file wins:
-
-| Where the header carries | Load |
-|---|---|
-| a `pr-base` line or a `next` line | `stacked-handoff.md` |
-| an `assets` line | `handoff-assets.md` |
-| more than one entry on its `issue` line | `bundled-issues.md` |
-
-### `issue` and `closes` are lists
-
-`issue` and `closes` are the paired lists `write-handoff` Step 2 defines. The **first `issue`
-entry is the primary issue**, and the one Step 2 names the worktree from.
-
-**Two lists that differ in length are a stop here**, before `EnterWorktree`, quoting both lines
-as the handoff wrote them. Never pair what can be paired and guess at the rest.
+Read the handoff as `handoff-format.md`, "Reading a handoff", says.
 
 ### The checkout
 
@@ -135,7 +80,7 @@ cannot launch through it - load the tools the entry names, and run the read-only
 notes give. A launch that would fail at Step 6 fails here, before anything is built.
 
 Every entry's `<owner>` and `<repo>` follow `track:backend`, "Placeholders", and
-`defining-backends.md`, `## Operations`, for baton's own entries; the locator is the issue's
+`run-config.md`, `## Operations`, for baton's own entries; the locator is the issue's
 repository for the whole run. `verify-checkout`
 still has to equal the header's `repo` above.
 
@@ -148,9 +93,9 @@ Resolve `started` and `verify` against the loaded backend files before the first
 Resolving them here is not calling them - `started` runs at the branch cut below, and `verify`
 first runs at Step 3.
 
-Find the subagent dispatch tool in this session's tools now; `defining-backends.md`,
+Find the subagent dispatch tool in this session's tools now; `run-config.md`,
 `## Tools an unattended run needs`, gives the two names it goes by. Stop where it is absent,
-naming the tool and `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md`.
+naming the tool and `${CLAUDE_PLUGIN_ROOT}/reference/run-config.md`.
 
 Skip `EnterWorktree` when the session is already in a worktree, which is what a differing pair
 here means - a launcher that started the session in one, or a turn resuming from a stop:
@@ -196,10 +141,10 @@ git merge-base --is-ancestor <base> HEAD
 git rev-parse HEAD
 ```
 
-`<default-branch>` resolves as `track:backend`, "Placeholders", derives it. Where any of the first three lines exits non-zero, take no exit - continue to `started`,
-the branch cut and the build. Keep the fourth line's output as the **checked commit**: the
-worktree test and the report below both use it. HEAD satisfies the handoff only where all
-three of these hold across the whole of it:
+`<default-branch>` resolves as `track:backend`, "Placeholders", derives it. Where any of the first
+three lines exits non-zero, take no exit - continue to `started`, the branch cut and the build. Keep
+the fourth line's output as the **checked commit**: the worktree test and the report below both use
+it. HEAD satisfies the handoff only where all three of these hold across the whole of it:
 
 - **The handoff numbers acceptance criteria.** Commands alone cannot carry this exit.
 - **Every criterion it numbers** is satisfied by code at HEAD, and the run can name the
@@ -210,8 +155,8 @@ three of these hold across the whole of it:
 Anything less is ordinary work: the run re-cuts the approach against what it found, as above,
 and builds the rest. `verify` is no part of this evidence either.
 
-Then put that evidence through the claim audit before acting on it, dispatched exactly as Step
-4 dispatches it, with the criteria, their `file:line` citations and each command's result as
+Then put that evidence through the claim audit before acting on it, as `run-rules.md`, "The
+claim audit", sets out, with the criteria, their `file:line` citations and each command's result as
 the claims. For a criterion that only a skipped `(desktop)` command proves, the claim is that the
 code at its `file:line` implements it and that the command was skipped, not that the application
 was seen doing it. The verdict decides the exit:
@@ -244,23 +189,23 @@ ran in there, and their artifacts are this exit's to discard.
 
 **Then the report**, one file written on `track:write-deliverables`' short path as a **Run
 report**. **It never carries the handoff marker, not even quoted.** It opens with the
-final-report marker for `stopped` (`per-issue-calls.md`). It carries the evidence:
+final-report marker for `stopped` (`run-rules.md`, "Per-issue calls"). It carries the evidence:
 the checked commit, as `Checked at <sha>`, then each acceptance criterion with the `file:line`
 at that commit that satisfies it, each command the handoff names with its one-line result - for
 a skipped `(desktop)` command, that it was skipped and each criterion it alone proves - and,
 where `git log -S` or `git blame` names it, the commit that introduced the satisfying code.
 
 **Last `stopped`** on each issue the header names, with that one file, as
-`per-issue-calls.md` walks it.
+`run-rules.md`, "Per-issue calls", walks it.
 
 Then end the turn at `## Done`. This exit is neither the pull request nor a stop.
 
 ### The branch cut
 
-Run `started` on each issue the header names, as `per-issue-calls.md` walks it, immediately
-before the branch cut below and under that cut's condition: the whole sequence is skipped
-exactly where `git switch -c` is skipped, and runs exactly where it runs. `none` skips the call
-(`defining-backends.md`, `## Operations`). It runs above the cut, never inside the retry below.
+Run `started` on each issue the header names, as `run-rules.md`, "Per-issue calls", walks it,
+immediately before the branch cut below and under that cut's condition: the whole sequence is
+skipped exactly where `git switch -c` is skipped, and runs exactly where it runs. `none` skips the
+call (`run-config.md`, `## Operations`). It runs above the cut, never inside the retry below.
 
 Cut the branch from `<base>`:
 
@@ -292,13 +237,13 @@ it as untested. Follow the conventions of the tests already in the repo.
 Then run two checks, in this order:
 
 1. The commands the handoff names beside its acceptance criteria. A command marked
-   `(desktop)` runs only where this run may drive the desktop (`defining-backends.md`,
+   `(desktop)` runs only where this run may drive the desktop (`run-config.md`,
    `## Host`). Elsewhere it is skipped: a skipped command is no failure, spends no fix attempt
-   and never enters `fixing-check-failures.md`, and Step 5's body names it.
-2. `verify`, in the form `defining-backends.md`, `## Operations`, gives its value.
+   and never enters `run-rules.md`, "Check failures", and Step 5's body names it.
+2. `verify`, in the form `run-config.md`, `## Operations`, gives its value.
 
 A failure of either is fixed and the sequence re-run, as
-`${CLAUDE_PLUGIN_ROOT}/reference/fixing-check-failures.md` bounds it; what that file makes a
+`run-rules.md`, "Check failures", bounds it; what that section makes a
 stop is one. Nothing is committed until both pass.
 
 A handoff naming neither is run with `verify` alone. A handoff naming one and not the other
@@ -306,63 +251,16 @@ runs what it names; Step 5's body records which of the two the run had.
 
 ### Run checks
 
-Where the handoff has a "Not verified here" list, run checks follow once both checks above
-pass - but only where `defining-backends.md`, `## Run checks`, lets this run execute them: its
-`launcher=` value is in the backend's `## Run checks` `launchers` list **and** the header
-carries a `run-checks` line. Otherwise skip this subsection; every item stays for a person.
-
-Dispatch a fresh subagent with the dispatch tool Step 2 found - one whose context did not write
-this code, as Step 4's is - and give it:
-
-- the worktree's absolute path, and the handoff's "Not verified here" items, each as written;
-- the loaded `## Run checks` section, whole, and the `isolation` line of the `## Launcher`
-  entry `launcher=` names;
-- whether this run may drive the desktop, by `defining-backends.md`, `## Host`;
-- the ports to use: the `run-checks` line's range where that line names this run's launcher,
-  and free ports picked by the shared-host rules where it names another (`defining-backends.md`
-  says why);
-- the instruction to drive each item through Claude Code's `run` skill with the `driver` the
-  section names, to read the state the item names rather than describe a screenshot, and to
-  stop every process it started before it returns;
-- the instruction to report each item as PASSED, FAILED or NOT RUN, with the reading it took -
-  the command or script and its output - and the ports it used, or, for NOT RUN, why the item
-  could not be driven.
-
-A `(desktop)` item goes to the subagent only where this run may drive the desktop; otherwise
-it stays for a person.
-
-**A run check is not a check failure.** A FAILED or NOT RUN item never enters
-`fixing-check-failures.md`, spends no fix attempt, never stops the run and never holds back the
-commit. Step 5 places each result. A dispatch that fails here is reported in the body and the
-Run report and leaves every item for a person; it is no stop either.
+Run checks follow once both checks above pass, as `run-rules.md`, "Run checks", sets out for
+this skill.
 
 ## Step 4 - Claim audit
 
-Before the push, dispatch a fresh subagent with the dispatch tool Step 2 found - one whose
-context did not write this code - and give it:
-
-- the instruction to run the `track:claim-audit` skill;
-- every claim the run intends to make, quoted as it will appear in the body: the handoff's
-  commands and `verify` with their results, what the change covers and what it leaves alone,
-  and each deviation and its evidence.
-
-Each reading Step 3's run checks reported is a claim too, and gets no exemption. `claim-audit`
-accepts only evidence from its own session, so tell the auditor to **take each reading again
-itself**, under the same `## Run checks` rules and on the ports Step 3's subagent reported, and
-to stop every process it started. Tell it too whether this run may drive the desktop, so that
-it retakes a `(desktop)` reading under the same rule. A reading the auditor cannot take again
-is LABELLED unverified. Step 5 places each run-check reading's verdict with its item, not by the table below.
-
-The audit's verdict on each claim decides what the body may say:
-
-| Verdict | In the body |
-|---|---|
-| ACCEPTED | stated as it stands |
-| CORRECTED | rewritten to the corrected form |
-| RETRACTED | left out |
-| LABELLED unverified | moved under the body's `## Unverified claims` heading |
-
-A dispatch that fails here is a stop. Writing the body without the audit is not the fallback.
+Before the push, run the claim audit `run-rules.md`, "The claim audit", sets out, over every
+claim the run intends to make, quoted as it will appear in the body: the handoff's commands and
+`verify` with their results, what the change covers and what it leaves alone, and each deviation
+and its evidence. Step 5 places each run-check reading's verdict with its item, not by that
+section's verdict table.
 
 ## Step 5 - Pull request
 
@@ -374,15 +272,8 @@ Write the body on `track:write-deliverables`' short path, as a **PR description*
 in the scratchpad directory. Beside the issue references below, four things the run knows and
 a reviewer cannot recover go in it:
 
-- The handoff's "Not verified here" list where it carries one, placed by what Step 3's run
-  checks found. An item whose reading passed and that Step 4's audit ACCEPTED leaves
-  `## Not verified here`, and the body states its reading - what was read and what it showed.
-  Every other item stays under `## Not verified here` as the handoff wrote it: one that failed
-  or could not be driven with what the run observed beside it, one whose passing reading the
-  audit did not accept with the audit's verdict and the auditor's own reading beside it, and
-  one no run check reached -
-  checks that did not run, a `(desktop)` item this run could not drive - as it stands. That
-  heading holds only the handoff's items and the skipped commands below.
+- The handoff's "Not verified here" list where it carries one, placed as `run-rules.md`,
+  "Placing run-check results", says.
 - Each `(desktop)` command Step 3 skipped, under `## Not verified here` too, with each
   criterion it alone proves.
 - Every other claim Step 4's audit labelled unverified, placed as its verdict table sets. A
@@ -391,7 +282,8 @@ a reviewer cannot recover go in it:
   that prove them, with each criterion no test covers named as such, or - where it named
   neither - a sentence saying so, and that `verify` alone checked the change.
 
-The body states each audited claim in the form Step 4's verdict table gives it. Neither heading
+The body states each audited claim in the form the verdict table in `run-rules.md`, "The claim
+audit", gives it. Neither heading
 is written without its source: `## Not verified here` only where at least one of the handoff's
 items stays there or Step 3 skipped a `(desktop)` command,
 `## Unverified claims` only where the audit labelled at least one claim.
@@ -445,14 +337,14 @@ than repeated.
 
 Either check above failing holds it back, and is not a stop.
 
-Then run `published` on each issue the header names, as `per-issue-calls.md` walks it, each
-with that issue's id, the pull request URL from Step 5, and the same one file written on
+Then run `published` on each issue the header names, as `run-rules.md`, "Per-issue calls", walks it,
+each with that issue's id, the pull request URL from Step 5, and the same one file written on
 `track:write-deliverables`' short path as a **Run report**, saying what shipped:
 
 - the URL, and the branch - beside the name the handoff asked for, where Step 2 cut
   `<branch>-<6 hex>` instead;
 - how the handoff's commands and `verify` came out, and any deviation Step 2 recorded;
-- each check failure Step 3 hit and the fix applied for it, as `fixing-check-failures.md`
+- each check failure Step 3 hit and the fix applied for it, as `run-rules.md`, "Check failures"
   records them;
 - the reviewer launch: the entry run and what it returned, or which of the two checks above
   held it back;
@@ -481,12 +373,12 @@ Both files are written on `track:write-deliverables`' short path as a **Run repo
   pull request URL.
 
 Either file also names each check failure Step 3 hit and each fix attempt made so far, as
-`fixing-check-failures.md` records them - required content whatever contract **Run report**
+`run-rules.md`, "Check failures", records them - required content whatever contract **Run report**
 resolves to. Either file opens with the final-report marker for `stopped`
-(`per-issue-calls.md`).
+(`run-rules.md`, "Per-issue calls").
 
-Either shape runs `stopped` on each issue the header names, as `per-issue-calls.md` walks it,
-with its exceptions for a stop inside the `published` sequence and for a stop before the
+Either shape runs `stopped` on each issue the header names, as `run-rules.md`, "Per-issue calls",
+walks it, with its exceptions for a stop inside the `published` sequence and for a stop before the
 header's list parsed.
 
 **Step 2's no-change exit borrows the first shape and is not a stop.** Its file carries Step
