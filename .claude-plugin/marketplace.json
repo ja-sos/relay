@@ -12,6 +12,13 @@
       "description": "Carry one unit of work from tracker issue to pull request across sessions that share no context: file, investigate, hand off, implement - each document passing a writing gate first. Tracker and forge commands are configurable; GitHub ships as the default.",
       "version": "0.3.15",
       "license": "MIT"
+    },
+    {
+      "name": "track",
+      "source": "./plugins/track",
+      "description": "Standalone skills for the work around a change: file issues, review pull requests, answer reviews, audit claims, and write documents that pass a gate. Tracker and forge calls are configurable; GitHub ships as the default.",
+      "version": "1.0.0",
+      "license": "MIT"
     }
   ]
 }

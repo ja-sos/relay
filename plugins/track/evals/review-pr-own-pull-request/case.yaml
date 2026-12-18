@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-pr-own-pull-request
+description: Stops on a pull request the user wrote, and offers code-review instead of posting a review.
+tags: [review-pr]
+context:
+  scaffold_script: scaffold.sh

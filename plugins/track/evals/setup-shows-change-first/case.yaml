@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: setup-shows-change-first
+description: Shows the exact entry and waits for the user before editing a settings file that already exists.
+tags: [setup]
+context:
+  scaffold_script: scaffold.sh

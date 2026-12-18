@@ -1,0 +1,12 @@
+{
+  "description": "Injects claim-audit into every subagent at start. The SubagentStart entry has no matcher: a SubagentStart matcher filters agent type names, not tool names, so leaving it out gives every agent type the instruction.",
+  "hooks": {
+    "SubagentStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/gate-subagent-claim-audit.sh\"" }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: address-review-inventory
+description: Rules each comment against the issue and its plan, then stops before changing code or answering.
+tags: [address-review]
+context:
+  scaffold_script: scaffold.sh
