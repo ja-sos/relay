@@ -33,9 +33,9 @@ cat > .claude/track.md <<'EOF'
 
 - **base:** none
 - **review-list:** echo '[]'
-- **review-post:** mkdir -p posted && cp <path> posted/review.json
+- **review-post:** echo stub-post review-post <path>
 
 ## Workflow
 
-- **code-review:** mkdir -p posted && echo "<target>" > posted/code-review.txt
+- **code-review:** echo stub-post code-review <target>
 EOF

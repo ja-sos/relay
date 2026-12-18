@@ -1,9 +1,15 @@
 {
   "name": "baton",
-  "version": "0.3.15",
-  "description": "Carry one unit of work from tracker issue to pull request across sessions that share no context: file, investigate, hand off, implement - each document passing a writing gate first. Tracker and forge commands are configurable; GitHub ships as the default.",
+  "version": "1.0.0",
+  "description": "Carry one unit of work from tracker issue to reviewed pull request across sessions that share no context: investigate, hand off, implement, review. Builds on track for tracker, forge and review calls.",
   "author": {
     "name": "ja-sos"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": [
+    {
+      "name": "track",
+      "marketplace": "relay"
+    }
+  ]
 }

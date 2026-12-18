@@ -6,8 +6,8 @@ description: Use when a handoff describes work that is ready to build - launched
 # Implement handoff
 
 Turn one handoff into a pull request, and launch `baton:review-handoff` on it. The argument is
-the handoff locator, in whatever shape this backend's `post-handoff` returns; everything else
-comes from the handoff `fetch-handoff` resolves it to.
+the handoff locator, in whatever shape `comment` returned it; everything else comes from the
+handoff `view-comment` resolves it to.
 
 Nobody is watching. Ask no questions - `AskUserQuestion` has no one to answer it. Nothing
 reaches the user except the pull request, a stop, or the no-change exit Step 2 takes for a
@@ -22,43 +22,24 @@ and what this run did in the pull request body, or in the Run report where the r
 never permits an action "What this run may do unasked" lists as a stop, and never turns a stop
 into a judgement call.
 
-Every operation named below comes from the backend. Load its files in the order
-`defining-backends.md`, `## Where overrides live`, sets, later files overriding earlier by `##`
-heading - except `## Host`, which only `~/.claude/baton.md` supplies. First:
+Invoke `track:backend` first. It loads the tracker, forge and review operations named below, and
+says how to run one and when a failed one stops this skill. Then load baton's own settings, in
+the order `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md` "Where overrides live" sets,
+the rule for every call this skill makes once per issue - `started`, `published` and `stopped` -
+and the rule for a check that fails:
 
 ```
-cat ${CLAUDE_PLUGIN_ROOT}/reference/backend-github.md
-```
-
-Run the route check that file opens with before reading on. Where it selects the `gh` route,
-load that route's file next:
-
-```
-cat ${CLAUDE_PLUGIN_ROOT}/reference/backend-github-gh.md
-```
-
-Where neither route is available, `backend-github.md` says what that means. Either way, the
-project's own files load last:
-
-```
-cat ~/.claude/baton.md 2>/dev/null
-cat .claude/baton.md 2>/dev/null
-```
-
-Then load the rule for every call this skill makes once per issue - `started`, `published` and
-`stopped` - and the rule for a check that fails:
-
-```
+sh ${CLAUDE_PLUGIN_ROOT}/scripts/load-settings.sh
 cat ${CLAUDE_PLUGIN_ROOT}/reference/per-issue-calls.md
 cat ${CLAUDE_PLUGIN_ROOT}/reference/fixing-check-failures.md
 ```
 
-Two failures are stops, not fallbacks: an operation this skill names that no loaded file
-defines, and an operation that fails because its tool is missing or unauthenticated - a
-command exiting non-zero, or a named tool the session lacks or cannot authorize. Report
-the operation name, the entry that failed, and
-`${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md`. Never run a command this backend does
-not define.
+Where `load-settings.sh` prints a line starting `STOP:`, that is a stop: report what it printed. An
+operation those settings define stops this skill on the same two failures `track:backend` names,
+and the report names `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md`.
+
+Every document below is written under `track:write-deliverables`, naming
+`${CLAUDE_PLUGIN_ROOT}/reference/doc-types.md` as this skill's contract file.
 
 ## Where the opening turn came from
 
@@ -107,8 +88,7 @@ prompts for it.
 
 ## Step 1 - Load
 
-Run `fetch-handoff` on the locator. Where the entry takes `<id>` or `<comment-id>`, derive
-each from the locator as the backend's notes on `fetch-handoff` say. The handoff's header
+Run `view-comment` on the locator. The handoff's header
 carries the lines `write-handoff` Step 2 defines; an absent optional line is not a stop.
 Where `category` or `pr-base` is absent, `<category>` and `<pr-base>` take the values
 `defining-backends.md`, `## Operations`, gives them.
@@ -154,8 +134,9 @@ none - against the loaded files. Stop where no loaded file defines it, or where 
 cannot launch through it - load the tools the entry names, and run the read-only checks its
 notes give. A launch that would fail at Step 6 fails here, before anything is built.
 
-Every entry's `<owner>` and `<repo>` follow the placeholder table in `defining-backends.md`,
-`## Operations`; the locator is the issue's repository for the whole run. `verify-checkout`
+Every entry's `<owner>` and `<repo>` follow `track:backend`, "Placeholders", and
+`defining-backends.md`, `## Operations`, for baton's own entries; the locator is the issue's
+repository for the whole run. `verify-checkout`
 still has to equal the header's `repo` above.
 
 Check reachability with `reachable` when a tracker call fails; it separates a credential error
@@ -215,8 +196,7 @@ git merge-base --is-ancestor <base> HEAD
 git rev-parse HEAD
 ```
 
-`<default-branch>` resolves as `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md` defines
-it. Where any of the first three lines exits non-zero, take no exit - continue to `started`,
+`<default-branch>` resolves as `track:backend`, "Placeholders", derives it. Where any of the first three lines exits non-zero, take no exit - continue to `started`,
 the branch cut and the build. Keep the fourth line's output as the **checked commit**: the
 worktree test and the report below both use it. HEAD satisfies the handoff only where all
 three of these hold across the whole of it:
@@ -262,7 +242,7 @@ Anything else is `keep`, with `.claude/worktrees/<name>` named in the report and
 two readings failed. What the directory holds **now** decides nothing: the handoff's commands
 ran in there, and their artifacts are this exit's to discard.
 
-**Then the report**, one file written on `baton:write-deliverables`' short path as a **Run
+**Then the report**, one file written on `track:write-deliverables`' short path as a **Run
 report**. **It never carries the handoff marker, not even quoted.** It opens with the
 final-report marker for `stopped` (`per-issue-calls.md`). It carries the evidence:
 the checked commit, as `Checked at <sha>`, then each acceptance criterion with the `file:line`
@@ -361,9 +341,7 @@ Run report and leaves every item for a person; it is no stop either.
 Before the push, dispatch a fresh subagent with the dispatch tool Step 2 found - one whose
 context did not write this code - and give it:
 
-- the instruction to run `baton:claim-audit`, naming the **resolved absolute path** of
-  `${CLAUDE_PLUGIN_ROOT}/skills/claim-audit/SKILL.md`. Expand the variable here and paste the
-  path it prints: the dispatched agent's shell does not carry this session's environment;
+- the instruction to run the `track:claim-audit` skill;
 - every claim the run intends to make, quoted as it will appear in the body: the handoff's
   commands and `verify` with their results, what the change covers and what it leaves alone,
   and each deviation and its evidence.
@@ -392,7 +370,7 @@ A dispatch that fails here is a stop. Writing the body without the audit is not 
 git push -u origin <branch>
 ```
 
-Write the body on `baton:write-deliverables`' short path, as a **PR description**, to a file
+Write the body on `track:write-deliverables`' short path, as a **PR description**, to a file
 in the scratchpad directory. Beside the issue references below, four things the run knows and
 a reviewer cannot recover go in it:
 
@@ -469,7 +447,7 @@ Either check above failing holds it back, and is not a stop.
 
 Then run `published` on each issue the header names, as `per-issue-calls.md` walks it, each
 with that issue's id, the pull request URL from Step 5, and the same one file written on
-`baton:write-deliverables`' short path as a **Run report**, saying what shipped:
+`track:write-deliverables`' short path as a **Run report**, saying what shipped:
 
 - the URL, and the branch - beside the name the handoff asked for, where Step 2 cut
   `<branch>-<6 hex>` instead;
@@ -494,7 +472,7 @@ headings are required content whatever contract **Run report** resolves to.
 ## Stopping
 
 Every stop above takes one of two shapes, set by whether Step 5 has opened the pull request.
-Both files are written on `baton:write-deliverables`' short path as a **Run report**:
+Both files are written on `track:write-deliverables`' short path as a **Run report**:
 
 - Before it: push nothing, open no pull request, and run `stopped` with one file naming the
   step and what stopped it.

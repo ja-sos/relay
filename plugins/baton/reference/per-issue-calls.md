@@ -3,6 +3,18 @@
 `implement-handoff` and `review-handoff` load this file before Step 1. It governs every tracker
 call they make once per issue: `started`, `published`, `reviewed` and `stopped`.
 
+## Reports
+
+`published`, `reviewed` and `stopped` each carry a Run report. Running one on an issue is two
+calls, in this order:
+
+1. `comment`, with that issue as `<id>` and the report as `<path>`.
+2. The backend's entry of that name, with the same `<id>` and `<path>`, and `<pr-url>` for
+   `published` and `reviewed`. An entry set to `none` skips this call alone.
+
+A failure of either call is that operation's failure in the walk below. Where the `comment` of a
+`stopped` fails, report the stop in the session only.
+
 ## The walk
 
 Run the operation **once per issue the header's `issue` line names, in header order**. Each
@@ -60,4 +72,4 @@ Two early stops walk a shorter list, or none:
 - The stop on an `issue` and `closes` pair of different lengths has a list - `issue` parsed,
   and only the pairing did not. Run `stopped` on every entry of `issue`.
 - A stop earlier than that runs `stopped` on the primary alone where only that parsed, and on
-  nothing where `fetch-handoff` itself failed. The report says which issues went unnamed.
+  nothing where `view-comment` itself failed on the handoff. The report says which issues went unnamed.

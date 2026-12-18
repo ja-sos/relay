@@ -16,33 +16,20 @@ The steps below serve this goal. Where following a step as written would work ag
 the user which step and what following it would cost the goal, and let them rule, rather than
 following or skipping it silently.
 
-Every operation named below comes from the backend. The files load in the order
-`defining-backends.md` "Where overrides live" sets:
+Invoke `track:backend` first. It loads the tracker, forge and review operations named below, and
+says how to run one and when a failed one stops this skill. Then load baton's own settings, in
+the order `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md` "Where overrides live" sets:
 
 ```
-cat ${CLAUDE_PLUGIN_ROOT}/reference/backend-github.md
+sh ${CLAUDE_PLUGIN_ROOT}/scripts/load-settings.sh
 ```
 
-Run the route check at the top of `backend-github.md`, and load `backend-github-gh.md` only
-where that check selects it:
+Where `load-settings.sh` prints a line starting `STOP:`, that is a stop: report what it printed. An
+operation those settings define stops this skill on the same two failures `track:backend` names,
+and the report names `${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md`.
 
-```
-cat ${CLAUDE_PLUGIN_ROOT}/reference/backend-github-gh.md
-```
-
-Then, whatever the check found:
-
-```
-cat ~/.claude/baton.md 2>/dev/null
-cat .claude/baton.md 2>/dev/null
-```
-
-Two failures are stops, not fallbacks: an operation this skill names that no loaded file
-defines, and an operation that fails because its tool is missing or unauthenticated - a
-command exiting non-zero, or a named tool the session lacks or cannot authorize. Report
-the operation name, the entry that failed, and
-`${CLAUDE_PLUGIN_ROOT}/reference/defining-backends.md`. Never run a command this backend does
-not define.
+Every document below is written under `track:write-deliverables`, naming
+`${CLAUDE_PLUGIN_ROOT}/reference/doc-types.md` as this skill's contract file.
 
 ## The rules for run output
 
@@ -80,17 +67,11 @@ cat ${CLAUDE_PLUGIN_ROOT}/reference/resolving-the-spec.md
 
 Where there is no pull request, there is no spec.
 
-Then read the specification documents the backend's `## References` section routes the spec's
-issues to, by the shared procedure:
-
-```
-cat ${CLAUDE_PLUGIN_ROOT}/reference/reference-documents.md
-```
-
-The issue set is the spec's issues, each matched in its own repository with the labels and
-components its `view` printed; where the spec holds no issue, it is that file's issue-less
+Then read the specification documents `track`'s `## References` section routes the spec's
+issues to (`track:backend`, "Specification documents"). The issue set is the spec's issues, each matched in its own repository with the labels and
+components its `view` printed; where the spec holds no issue, it is that procedure's issue-less
 entry. With no section, or no matching row, Step 1 runs as it would without this paragraph. A
-stop under `reference-documents.md` ends the review: report it, then run `wrap-up` as Step 5
+stop while reading them ends the review: report it, then run `wrap-up` as Step 5
 gives it.
 
 State the resolved spec - each issue id, the binding handoff's locator, or the issue it sits
@@ -100,7 +81,7 @@ Step 1 runs. Where nothing resolves, say "no spec found" and go on.
 ## Step 1 - Review
 
 Run `code-review` over the target Step 0 settled, with the pull request number as its
-`<target>` - or the branch name for the local branch - and `<locator>` empty. Carry the
+`<target>` - or the branch name for the local branch - and `<spec>` empty. Carry the
 provenance rule into it. Findings land as fixes in the working tree, never as comments on the
 pull request.
 
@@ -220,7 +201,7 @@ action.
 
 A standing finding outside the handoff's scope is the user's to decide, one finding at a time:
 keep it in the body with the severity and evidence Step 2 settled and that it stands outside
-the handoff's scope, file it with `baton:file-issue`, or whatever else they say. This skill
+the handoff's scope, file it with `track:file-issue`, or whatever else they say. This skill
 sets no default for it and never decides for them, so its row proposes nothing.
 
 Stopping is this step's required outcome, not a failure to finish. Applying a fix in the same turn as the findings does not
@@ -228,7 +209,7 @@ satisfy the gate, whatever text precedes it.
 
 ## Step 4 - Apply and verify
 
-Apply only the fixes the user approved, and file with `baton:file-issue` each out-of-scope
+Apply only the fixes the user approved, and file with `track:file-issue` each out-of-scope
 finding the user chose to file - only those. Report what changed, the verification command with
 its actual output, and what was left alone.
 
@@ -249,12 +230,12 @@ go-ahead covers `pr-update` alone.
 
 With one open, run `pr-update` when the applied fixes left its body inaccurate, and whenever
 Step 2 collected an item, fix or no fix. Write that
-body under `baton:write-deliverables`, as a **PR description**:
+body under `track:write-deliverables`, as a **PR description**:
 what the code does now and why it is shaped that way, as though the final diff were the only
 version that ever existed. Delete whatever the current diff no longer supports, and never narrate
 the review rounds.
 
-Carry every issue reference line across unchanged (`defining-backends.md`, `pr-update`):
+Carry every issue reference line across unchanged (`track:backend`, `pr-update`):
 "whatever the current diff no longer supports" is about claims, never about these lines.
 
 Step 2 settled every open item, so none of them is carried as open. The rewritten body has no
@@ -278,4 +259,4 @@ Either way, run `wrap-up` as the last action of the run, with `self-review` as `
 a pull request open, `<id>` is its number and `<pr-url>` and `<head-branch>` its URL and head
 branch, from Step 0's `pr-view`; where Step 0 found none, `<id>` and `<pr-url>` are empty and
 `<head-branch>` is the current branch. An undefined `wrap-up` reads as `none`, and a failed
-one is reported by name and not retried (`defining-backends.md`, `wrap-up`).
+one is reported by name and not retried (`track:backend`, "Stops").

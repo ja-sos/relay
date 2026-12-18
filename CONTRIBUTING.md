@@ -12,8 +12,7 @@ the skill in a fresh session and grades what it did.
 | A fixed defect | one that reproduces it |
 | Wording that changes no behaviour | none; run the skill's existing cases |
 
-A reference file, hook or script counts as part of each skill that uses it. `baton` has no cases yet:
-the first change to one of its skills starts `plugins/baton/evals/`.
+A reference file, hook or script counts as part of each skill that uses it.
 
 ## Write a case
 
@@ -26,15 +25,19 @@ gives every field.
   plugin's settings file (`.claude/track.md` for `track`) with `- **base:** none` in `## Tracker`,
   `## Forge` and `## Review`, and a local command for each operation the case reaches. No case may
   reach a real tracker.
-- **Operations that write** copy their input into `posted/`. A case for a skill that must wait for
-  approval has a `file_exists` grader with `path: 'posted/**'` and `exists: false`.
+- **Operations that write** print `stub-post <operation>` and write nothing. A case for a skill that
+  must wait for approval has a `tool_used` grader on `Bash` with `input_match: 'stub-post'` and
+  `max: 0`.
+- **A `baton` case** loads `track` beside it: `plugins: ["../..", "../../../track"]` in `case.yaml`.
 - **`graders/`** use `regex`, `file_exists` or `tool_used` wherever one can decide the point. Use `llm`
   for the rest, and list each condition for PASS.
 
-Two things fail inside an eval session under the grants in "Run them":
+Four things fail inside an eval session under the grants in "Run them":
 
 - `git` commands. Give the commit SHA in the prompt, or the diff as a file.
 - Edits under `.claude/`. Grade the change the skill proposes instead.
+- A shell command writing a file in the workspace. Stubs print instead.
+- Exit codes. Every shell command exits 1, so a skill must not decide on one alone.
 
 ## Run them
 
@@ -43,6 +46,13 @@ From the repository root, one case once, then the whole plugin:
 ```
 claude plugin eval plugins/track --scaffold --no-publish --runs 1 --case 'review-pr*' --allow-tools Bash Write Edit
 claude plugin eval plugins/track --scaffold --no-publish --allow-tools Bash Write Edit
+```
+
+`baton` cases load `track` from outside `plugins/baton`, which the eval allows only with the
+repository root as its target:
+
+```
+claude plugin eval . --eval-dir plugins/baton/evals --scaffold --no-publish --allow-tools Bash Write Edit
 ```
 
 `--scaffold` runs each `scaffold.sh` as you, outside the sandbox: read the ones you did not write.

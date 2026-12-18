@@ -1,4 +1,4 @@
-# Maintainers' notes
+# Maintainers' notes: baton
 
 Why the baton skills and reference files say what they say. A run never reads this file: each
 note below explains a rule its source states, and removing the note from the source changed no
@@ -11,6 +11,13 @@ so it does not ship with the plugin.
 Each skill's **Goal:** paragraph stays in the source rather than here. A run that meets a case
 its steps did not foresee, or a step whose literal reading works against what the skill is for,
 has nothing else in the skill to weigh the steps against.
+
+## The plugin
+
+baton reaches `track` by invoking its skills, never by reading its files: a skill's
+`${CLAUDE_PLUGIN_ROOT}` resolves to its own plugin, and installed plugins sit in separate cache
+directories. That is also why the claim-audit instruction a run gives its auditor names the
+`track:claim-audit` skill rather than a file path.
 
 ## skills/implement-handoff/SKILL.md
 
@@ -413,7 +420,7 @@ A section none of whose rows match says so, because a mistyped Repository or a r
 
 A document is read by heading rather than whole because a base specification matched by `*` is read on every investigation, and its full text spends the context the approach needs for the code.
 
-Matching and resolution are stated once, in `defining-backends.md`, so `setup` Step 3 and this step cannot resolve a row two different ways.
+Matching and resolution are stated once, in `track`, so `track:setup` and this step cannot resolve a row two different ways.
 
 The step sits between Cause and Approach because the approach is what the documents constrain, and the cause is found in the code without them.
 
@@ -475,6 +482,21 @@ A held handoff's run would build against an upstream version that does not exist
 
 A repository reached through `## Repositories` is the user's own working checkout rather than a copy, so an edit there lands in a tree nobody asked this run to touch.
 
+### Step 1 - Load, picking the issue
+
+An issue carrying the marker has been investigated, and picking it up again produces a second investigation of settled work.
+
+The walk stops at the first unmarked candidate because `view` costs a call per issue, and the ones below the answer do not need one.
+
+Skipped issues are listed so the choice can be overruled. A skip the report does not explain is one nobody can judge.
+
+Each skipped handoff's `closes` value is reported because under `closes: no` the marker may record finished work rather than pending work.
+
+When nothing survives, the skipped list is what a person picks from.
+
+`next-issue` was folded in because, beyond listing your issues, all it did was skip those with a
+handoff, which only baton users need.
+
 ## skills/write-handoff/SKILL.md
 
 ### Preamble (before Step 1, under `# Write handoff`)
@@ -485,11 +507,11 @@ Running a command the backend does not define is forbidden because an improvised
 
 Without the blank line after `<summary>`, GitHub renders the fenced header as literal backticks.
 
-The pointer is written to a file of its own since `post-handoff` takes a path.
+The pointer is written to a file of its own since `comment` takes a path.
 
 With a fenced header the pointer would read as a second handoff, and a launcher handed its locator would start a second run on the branch the primary handoff already names.
 
-Bundling is a judgement made from the work just done, and nothing here checks it.
+Bundling is a judgement made from the session's own work, and nothing here checks it.
 
 A session on another machine reaches the tracker and nothing else - no file of this machine's, and no path that resolves.
 
@@ -584,154 +606,6 @@ Each layer's `next` carries the locator of the layer above, which exists only on
 
 Posting every layer before any runs is what lets each one name a `pr-base` branch nothing has pushed yet, and it is why the branch is checked in the run rather than here.
 
-## skills/setup/SKILL.md
-
-### Step 1 - Route on what exists
-
-For a `## Repositories`-only request, the full Step 3 counts and the Step 4 check table test a backend's operations, which this request neither writes nor changes. It overrides no shipped operation, so it is not the duplicate the no-backend-file rows refuse.
-
-For an `## Assets`-only request, the section defines no operation, so Step 4 has nothing of it to run.
-
-`## Repositories`, `## Assets`, `## References` and `## Host` are the four optional sections that define no operation and none overrides a shipped operation, so a request for any of them, alone or together, is still not the duplicate the no-backend-file rows refuse. One row covers every combination of them so a further such section does not need a row per pairing.
-
-`## Host` is written only to `~/.claude/baton.md` because a `## Host` in `.claude/baton.md` is ignored, and writing one there would only look as if it worked (#82).
-
-With no backend file on route 1 or 2, a copy of the shipped defaults is a second file to keep in sync.
-
-### Step 3 - Write the file
-
-`~/.claude/baton.md` is written only on request because a cloud or CI session clones the repo and never sees a home directory.
-
-`## Forge` gets its own count for the same reason as `## Workflow`: `stack-link` writes to the forge, so Step 4 never runs it.
-
-Missing `## Workflow` operations are added before Step 4 because Step 4 never runs the writing operations, so it cannot catch one left out.
-
-A relative `## Repositories` path resolves against whatever directory a launcher happens to start in.
-
-The `## Assets` root check is skipped where the user did not ask for the section because the file carries no `root`, and running it there prints a failure about an entry nobody meant to write.
-
-A relative `root` resolves against whatever directory the run happens to start in.
-
-The `## References` checks resolve every row, file and pattern alike, and convert every resolved file that is not `.md` or `.txt`, because a row that resolves to nothing or that `pandoc` cannot read stops every attended skill it matches, and that is better found while configuring than mid-run. Converting the file, rather than testing `command -v pandoc`, also fails a format `pandoc` has no reader for, `.pdf` among them, and decides by the resolved file's extension as `reference-documents.md` does. The Document is read through a quoted heredoc because a path on a shared drive can hold an apostrophe, which a single-quoted assignment cannot.
-
-`setup` asks which file to write for an all-relative `## References`, rather than choosing `.claude/baton.md` from the Documents alone, because a committed section hides every contributor's personal `## References` in that project: one user routing a specification for themselves would otherwise change routing for everyone (#67). With any absolute Document there is nothing to ask, since that section is valid only in `~/.claude/baton.md`.
-
-The snippet fails a relative Document with a `..` segment because the path is then no longer bounded by the repository's checkout, and a committed row could reach any file on a contributor's machine. The test reads the path's text, as `write-handoff` Step 2's asset-path rule does, so it is cheap and needs no filesystem state. It fails an absolute Document in `.claude/baton.md` because that row names one machine's drive and resolves to nothing in every other clone (#67).
-
-The snippet joins a relative Document to its root before the shared resolution, because `${doc%/*}` returns the whole Document when it holds no `/`: `SRS_*.md` would otherwise search a folder named `SRS_*.md`.
-
-### Step 4 - Verify by running
-
-A wrong `## Repositories` path sends a run into the wrong tree rather than failing.
-
-`verify-checkout` reads and writes nothing, so running it once per row adds nothing to the list below.
-
-Each of the never-run operations writes to the tracker or the forge - `stack-link` to a pull request belonging to somebody else's handoff.
-
-`verify` is never run because a project's sequence may rewrite files in the user's checkout.
-
-## skills/next-issue/SKILL.md
-
-### Preamble (before Step 1, under `# Next issue`)
-
-Running a command the backend does not define is forbidden because an improvised equivalent writes to a tracker the project did not choose.
-
-### Step 2 - Skip what is already scoped
-
-An issue carrying the marker has been investigated, and picking it up again produces a second investigation of settled work.
-
-The walk stops at the first unmarked candidate because `has-handoff` costs a call per issue, and the ones below the answer do not need one.
-
-### Step 3 - Report
-
-Skipped issues are listed so the choice can be overruled. A skip the report does not explain is one nobody can judge.
-
-Each skipped handoff's `closes` value is reported because under `closes: no` the marker may record finished work rather than pending work.
-
-When nothing survives, the skipped list is what a person picks from.
-
-## skills/address-review/SKILL.md
-
-### Address review
-
-Never run a command this backend does not define, because an improvised equivalent writes to a tracker the project did not choose.
-
-### Step 1 - Resolve the target, and state it
-
-The resolved target is stated before anything else runs against it so the user can correct it before the work is done rather than after.
-
-A pull request this side does not own goes to `baton:review-pr` because someone else's code takes comments, not commits.
-
-The spec is resolved because a review row asking for behaviour the pull request was opened to replace finds that behaviour still in the code wherever the change has not reached yet, so the code argues for the row; the spec is what says it was replaced.
-
-The resolved spec is stated before collecting anything so the user can correct it too.
-
-### Step 3 - Inventory, then stop
-
-Each ask is recorded with the surface it came from so its answer later lands in the right venue.
-
-The code still decides whether a factual claim about current behaviour holds because the spec says what the pull request is for, not what the code does.
-
-The pull request body does not settle a row where it records a deviation from the spec because it is written by the side under review.
-
-The ruling is input only the user can give.
-
-A message between tool calls does not satisfy this gate because mid-turn text may never be shown to the user at all.
-
-### Step 4 - Address
-
-Performative agreement helps nobody.
-
-Verification comes before publishing, never after, because verification is worth running only while what it finds is still cheap to fix.
-
-The pre-publish check question is kept separate from asking to publish because asking to push while verification is still undecided inverts the order.
-
-### Step 5 - Publish, then answer
-
-Rows from summary bodies and conversation comments take one `pr-comment` because there is no thread to reply into.
-
-Answering an inline finding at top level is the failure to avoid because its thread stays open and the reviewer never sees the answer.
-
-## skills/file-issue/SKILL.md
-
-### File issue
-
-Never run a command this backend does not define, because an improvised equivalent writes to a tracker the project did not choose.
-
-### Step 1 - Anchor
-
-The SHA is recorded because line numbers rot; the SHA is what keeps `src/hub.c:117` resolvable.
-
-### Step 5 - File
-
-The path is spelled in full from `/` because a `~` or a relative path leaves the reader hunting for the session's scratchpad directory.
-
-Issues are public on creation and close rather than disappear.
-
-Where `list-categories` is `none`, `<category>` is passed empty because the tracker has no label to give it.
-
-## skills/review-pr/SKILL.md
-
-### Review PR
-
-Never run a command this backend does not define, because an improvised equivalent writes to a tracker the project did not choose.
-
-### Step 1 - Resolve the target, and state it before reviewing
-
-The user cannot see when a message was composed: an answer that looks like it addresses your latest question may have been typed before that question existed.
-
-A pull request the user authored is not this skill's because reviewing your own side's work means applying fixes, not commenting on them.
-
-This skill never picks between self-review and code-review for the user because it cannot tell the two apart.
-
-### Step 3 - Draft, and post nothing
-
-Findings are this step's deliverable; posting is a separate decision and it is the user's.
-
-### Step 5 - Wrap up
-
-The pull request URL and head branch come from Step 1's `pr-view` because the pull request under review may not be the checked-out branch.
-
 ## skills/self-review/SKILL.md
 
 ### Self review
@@ -742,13 +616,13 @@ Never run a command this backend does not define, because an improvised equivale
 
 With no pull request, the target is the full branch diff against the merge target so every commit on the branch is covered rather than only uncommitted edits.
 
-The spec is resolved because the shipped `code-review` entry passes only `<target>` (`backend-github.md`, `## Workflow`), so `code-review` never sees what the issue and handoff ask for.
+The spec is resolved because the shipped `code-review` entry passes only `<target>` (`track`'s `github.md`, `## Workflow`), so `code-review` never sees what the issue and handoff ask for.
 
 With no pull request there is no spec, because `resolving-the-spec.md` reaches issues only through `pr-issues`.
 
 ### Step 1 - Review
 
-`<locator>` is empty because it carries the handoff between `investigate-issue`, `implement-handoff` and `review-handoff`, and this skill is not one of them. Step 1 checks the diff against the spec itself.
+`<spec>` is empty because it carries the handoff between `investigate-issue`, `implement-handoff` and `review-handoff`, and this skill is not one of them. Step 1 checks the diff against the spec itself.
 
 A change to a routed document that the spec does not ask for is Critical because the document check reads the changed clause, so it cannot report code that contradicts the original.
 
@@ -778,61 +652,17 @@ The pre-publish check question is kept separate from asking to publish because a
 
 `pr-update` runs whenever Step 2 collected an item because closing an item changes the body.
 
-## skills/write-deliverables/SKILL.md
-
-### Write deliverables
-
-A mandated heading is never dropped as redundant because an empty mandated section is a signal to its reader, not padding.
-
-What a reader could look up elsewhere is exactly what a mandated claim is often for: that they do not have to.
-
-Re-read these steps rather than recalling them because a half-remembered checklist is the failure this skill exists to prevent.
-
-Documents written together share one run because what the gate checks is each document's own text, which a shared run still checks row by row; a run per document only repeats the load.
-
-### Step 1 - Contract
-
-The personal `doc-types.md` and `owners.md` are read before the project ones because doc-type contracts and owner maps follow the backend sections' order, so that one rule covers all three (#66). Why that order makes the project file win is under `## reference/defining-backends.md` → `### Where overrides live`.
-
-### Step 2 - Name the reader and what they already have
-
-Every deletion below follows from the five lines.
-
-### Step 3 - Outline verdict, before a word is written
-
-This pass prevents; Step 5 only cleans up, and a section is far harder to delete once it exists and reads well.
-
-### Step 4 - Draft, in the file
-
-Draft in the file itself because the gate runs on real text, not on intent.
-
-Value claims are unfalsifiable, and no reader acts on them.
-
-### Step 5 - The gate
-
-Fixes introduce new violations - that is why the gate restarts at G1.
-
-A CUT is deleted, never shortened, because a shortened section leaves the skeleton behind.
-
-## skills/write-deliverables/reference/defining-owners.md
-
-### Combining
-
-A project row replaces a personal row with the same `Fact`, rather than the other way round, for the reason under `## reference/defining-backends.md` → `### Where overrides live`.
-
 ## reference/defining-backends.md
 
 ### Where overrides live
 
-A backend an unattended run must use goes in `.claude/baton.md` because a cloud or CI session clones the repo and never sees your home directory.
+A setting an unattended run must use goes in `.claude/baton.md` because a cloud or CI session clones the repo and never sees your home directory.
 
 `~/.claude/baton.md` is read before `.claude/baton.md`, so the project section of a heading replaces the personal one, because a committed section has to win for every contributor's run, local runs included: otherwise a contributor's personal section silently overrides what the project committed, and only in that contributor's local runs. Claude Code ranks project settings above user settings the same way ([Settings precedence](https://code.claude.com/docs/en/settings#settings-precedence)). The precedence is made by reordering the reads, and "Where overrides live" states it as what that order yields, rather than as a rule beside an unchanged order, so that the skills' "later files overriding earlier" sentences stay true of their own reads (#66).
 
 ### Sections
 
-`## Repositories` belongs in `~/.claude/baton.md` rather than the committed `.claude/baton.md` because paths differ per machine.
-
-`## Assets` belongs in `~/.claude/baton.md` rather than the committed `.claude/baton.md` because the root differs per machine, for the reason `## Repositories` does.
+`## Assets` belongs in `~/.claude/baton.md` rather than the committed `.claude/baton.md` because the root differs per machine.
 
 The `cloud` launcher cannot resolve `## Assets` because it clones the repository and never sees a home directory.
 
@@ -859,8 +689,6 @@ command no fix could make pass. The pull request names it and the criteria it al
 a person knows what is still unchecked (#82, Decision 6). It sits under `## Not verified here`
 because `self-review` collects its checks from that heading.
 
-A `## References` section with any absolute Document stays in `~/.claude/baton.md` because an absolute path names one machine's shared drive. One whose Documents are all relative may sit in `.claude/baton.md` because a relative path resolves under its repository's checkout: the same in every clone for the checkout's own repository, and through each contributor's `## Repositories` row for another (#67). It stays one section rather than a committed-only second one, because two headings differing only in path form would need a rule merging their rows. The `cloud` launcher never needs it: the unattended runs never read it, and read the clauses the handoff quotes instead.
-
 `launchers` is a gate rather than a preference so a backend owner can tell from one line which
 runs will start servers and browsers. The shipped list is `cloud` alone because a `local` run
 shares a host with other runs and with the person's own work; a project opts in by restating
@@ -875,27 +703,11 @@ later by hand never asked for a block (#78, Constraints).
 
 ### Operations
 
-`close-fixed` and `close-invalid` each take `none` on their own because a tracker can let baton resolve an issue as done while a triager owns "not planned", or the reverse.
-
 `repo-tests` is a literal the skills recognise rather than a command they run because no single command is every repo's suite.
 
 A `verify` sequence that rewrites files does so before any of its checks because `implement-handoff` commits the tree `verify` leaves (`implement-handoff` Step 3), so a rewrite after the checks commits a tree none of them ran against.
 
 `none` is not among `verify`'s values because a project that wants nothing repo-wide already has `repo-tests`, which runs nothing where there is nothing to run, and a project that has a sequence should not be able to turn the check off from the same field it configures it in.
-
-`tool:` exists so that a tracker reachable only through an MCP connector needs no CLI and no second set of credentials.
-
-An operation taking `<path>` sends `<body>` in a `tool:` entry because a tool call has no shell to redirect a file into.
-
-`closes` and `refs` follow the tracker's rule because what they reference is the issue rather than the pull request.
-
-An overriding `pr-create` opens a draft because no run marks one ready (`implement-handoff`, `## What this run may do unasked`).
-
-A `pr-update` caller carries every issue reference line across unchanged because each one dropped is an issue the merge stops settling.
-
-Author filtering belongs inside the `review-bodies` / `pr-comments` / `review-threads` command because it is part of what the operation collects.
-
-`wrap-up`'s placeholders are quoted in a shell entry so an empty value still arrives as its own argument instead of shifting the ones after it.
 
 `verify` takes no placeholders because what it checks is the whole repo, not this change, which is what the handoff's own commands cover.
 
@@ -903,50 +715,34 @@ Author filtering belongs inside the `review-bodies` / `pr-comments` / `review-th
 
 The `review-wait` cap of 60 keeps the wait inside `Monitor`'s `timeout_ms` maximum of 3600000 ms.
 
-An entry that prints the `## Categories` labels back is not a substitute for `none` because it passes whatever the tracker holds, and records no decision that the tracker has no labels.
-
-`<path>` is always a file because a tracker CLI that takes body text on the command line mangles backticks and fenced blocks through the shell.
-
-### Tools an unattended run needs
-
-The shipped defaults run through the `mcp__github__*` tools because a cloud session can have those tools and no `gh`.
-
 ### Operations, `review-wait`
 
 The cap of 60 minutes exists because an unattended run that waits longer is holding a finished
 branch for a reviewer who is not coming.
 
+### Settings that moved to `track`
+
+A `stack-link` entry stays in baton, under `## Workflow`, because only baton's runs register
+stack layers, and `## Forge`, where it sat, moved to `track` whole.
+
+`load-settings.sh` stops a skill on a moved section rather than reading it, because a
+`## Tracker` left in `baton.md` would otherwise be ignored, and a non-GitHub project would fall
+back to GitHub without a word.
+
+A `published`, `reviewed` or `stopped` entry that posts a comment is a stop because, with every
+report already posted as a comment, it would post each one twice.
+
+A skill stops on the `STOP:` line `load-settings.sh` prints rather than on its exit code, because a
+sandboxed shell can report exit 1 for a command that succeeded: in the eval sandbox every command
+does.
+
+### Operations, reports
+
+Every run report is posted with `comment`, and `published`, `reviewed` and `stopped` run after it
+as extra steps, because a handoff and its reports always live on the issue as comments: an entry
+can add a ticket move, but not replace the report.
+
 ## reference/backend-github.md
-
-### GitHub backend (preamble, route step 1)
-
-Route 1 requires `list_issues` because `get_me` takes no repository, so only `list_issues` shows the MCP account can read this one.
-
-### Tracker
-
-`mcp__github__list_label` enumerates a repository's labels, but it belongs to the server's `labels` toolset, which a connection sending no `X-MCP-Toolsets` header does not enable.
-
-`list-open`'s cap of 500 is well above the open-issue count of any repo these skills are pointed at.
-
-`list-mine` reads every page because the assignee filter runs on each page's issues.
-
-`ASC` gives the pick order `defining-backends.md` asks of `list-mine`: oldest first.
-
-### Forge
-
-The label needs `pr-create`'s second call because `create_pull_request` has no `labels` parameter - its parameters are `owner`, `repo`, `title`, `head`, `base`, `body`, `draft`, `maintainer_can_modify` and `reviewers`. Every pull request is also an issue, so `issue_write` sets the label on it.
-
-`"draft": true` is unconditional for the reason this file gives under `implement-handoff` Step 5.
-
-`pr-view`'s passes compare owner and name ignoring case because GitHub returns `full_name` in the repository's own case, while a remote URL keeps whatever case it was cloned with. The first pass compares the owner alone because a repository renamed since the clone keeps its old name in `origin`'s URL - fetching still succeeds through GitHub's redirect - while `full_name` carries the new one. The second pass separates a fork from its parent where one account owns both and both carry the branch.
-
-GitHub links neither a `#<n>` in the title nor a `<n>-` head-branch prefix, so those two are this example's convention rather than GitHub's.
-
-GitHub documents the cross-repository form `<owner>/<repo>#<id>` for closing keywords.
-
-### Review
-
-`review-bodies` and `pr-comments` drop bots because a bot delivers its findings as inline threads, and its summary body is boilerplate.
 
 ### Launcher
 
@@ -983,56 +779,12 @@ Playwright, and the probe's cloud session used it.
 
 `reviewed` and `published` are separate for the reason this file gives under `defining-backends.md`, Operations.
 
-`wrap-up` is `none` because each attended skill has already posted what it produced.
-
 `verify` is `repo-tests` because GitHub says nothing about how a project is built.
 
-An empty `<target>` is run as `git diff HEAD` because `/code-review` given no target diffs the
-branch against its upstream - or `main`, or `HEAD~1` - and adds the working tree on top, per its
-prompt in Claude Code 2.1.312. Left empty, `review-handoff`'s fix-only rounds would re-review the
-whole branch.
+`published`, `reviewed` and `stopped` are `none` because GitHub has no ticket state to move once
+the report is posted.
 
-## reference/backend-github-gh.md
-
-### REST fallback
-
-Each GraphQL-backed entry carries its REST fallback inside the entry, after `||`, because cloud sessions refuse GraphQL and `gh` porcelain while `gh api` on REST paths works. With the fallback left to the session, some cloud runs improvised REST calls and others stopped on the refusal, as the skills' stop rule requires; an entry that falls back itself makes both behave the same.
-
-The porcelain command stays first so a session where GraphQL works keeps the output it always had.
-
-The fallback runs only where the first command's stderr carries the refusal because the refusal is the one failure REST gets around. Any other failure, such as a label the repository lacks, keeps the error the first command gave instead of passing the call to a different endpoint.
-
-The REST branches page with `page=N` because the cloud environment's guidance says `--paginate` can stop after the first page without an error. A probe in a cloud session on 2026-12-16 did not reproduce that: `--paginate` returned every page.
-
-### Tracker
-
-`view`, `comment`, `close-fixed` and `close-invalid` pass `-R` because they address the issue's repository, which may not be the checkout's (`defining-backends.md`).
-
-The `post-handoff` locator is not re-derived by listing an issue's comments because the listing is paginated, so the newest comment is not the last entry of the first page.
-
-`list-categories` carries a limit because `gh label list` defaults to 30.
-
-`list-mine` carries `--search "sort:created-asc"` because `gh issue list` defaults to newest first, and `list-mine` returns pick order, oldest first.
-
-`list-open`'s REST branch counts the issues it prints toward 500, not the pages it reads, because the `issues` path returns pull requests too, which the list drops.
-
-`view` runs `gh issue view` without and then with `--comments` because, piped, `--comments` prints the comments alone (`gh issue view --help`).
-
-### Forge
-
-`--base "<pr-base>"` is always passed because `<pr-base>` is never empty (`defining-backends.md`).
-
-The label is a separate command so the URL is in hand before anything can fail on the label.
-
-`--draft` is unconditional for the reason this file gives under `implement-handoff` Step 5.
-
-`pr-view`'s fallback repeats the MCP route's second pass for the reason this file gives under `backend-github.md`, Forge.
-
-### Review
-
-`pr-comments` uses the `issues` path because every pull request is also an issue - it is the only endpoint returning top-level notes that belong to no review.
-
-`review-threads` reads GraphQL first because `isResolved` has no REST equivalent. Its REST fallback sets `isResolved` to `null`, and `address-review` counts a `null` as unresolved because a resolved thread shown as a row costs the user one dismissal, while an unresolved one left out goes unanswered.
+`stack-link` is `none` because `pr-create` already opens each layer against the one below it.
 
 ## reference/reviewing-run-output.md
 
@@ -1053,29 +805,6 @@ the requested reviewer opened, and the collected threads are the only place it c
 The two judgements a round makes on its own take a disposition so neither reaches the reader as silence.
 
 Every finding carries its severity because an unresolved Critical and a Minor left alone are different news.
-
-## reference/reference-documents.md
-
-Moved from `investigate-issue` Step 4 (#71), so that `address-review`, `self-review`, `review-pr`
-and `file-issue` read the same documents by the same rules. One owning file was chosen over a
-copy in each skill so that a change to row matching or to `pandoc` reading lands in one place.
-Each caller keeps what is its own: the issue set it reads for, and what a stop ends.
-
-The issue-less entry matches only `*` rows because a caller with no issue has no labels to
-match, and a `*` row is the one that governs every issue in its repository.
-
-There is no `<references>` placeholder for `code-review`: the shipped entry, `skill: /code-review
-<target>`, takes no documents, so `self-review` and `review-pr` check the diff against the
-clauses themselves after it returns.
-
-`reviewing-run-output.md` carries no rule about documents because `review-handoff` loads it, and
-the unattended runs read no routed documents - a `## References` path may not resolve on the
-machine they run on. `self-review`'s document rule sits in its own text instead.
-
-`claim-audit` names the routed document as the authority rather than putting a handoff-only
-claim in a class of its own, because the claim-audit hook injects `claim-audit` into the
-unattended runs' subagents too, and a class that withheld ACCEPTED until a specification was
-checked would withhold it from every handoff-backed claim there.
 
 ## reference/resolving-the-spec.md
 
@@ -1270,11 +999,3 @@ a session launched with `--model claude-sonnet-5-5` reported `init: model=claude
 The launcher is checked for a usable tool at Step 1, not only for a definition, because a launch
 that fails at Step 6 leaves a finished pull request with no reviewer, and the run cannot recover
 it.
-
-## skills/claim-audit/SKILL.md
-
-### Step 2 - Classify
-
-A run-check claim needs a state read from this session, never a screenshot description,
-because in the issue's probe a screenshot showed the Add button unobstructed while every real
-click landed on an invisible overlay (#78).

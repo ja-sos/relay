@@ -3,6 +3,33 @@
 What changed in each baton version that a backend file, a restated section or a handoff
 written for an earlier version has to account for. Newest first.
 
+## 1.0.0
+
+baton now holds only the five skills that pass work between sessions, and depends on `track`
+for everything else. Installing or updating baton installs `track`. In cloud sessions, turn on
+`track` at claude.ai/customize/plugins before updating baton, or baton fails to load there.
+
+- **Skills:** `file-issue`, `review-pr`, `address-review`, `write-deliverables`, `claim-audit`
+  and `setup` are `track`'s, run as `/track:<name>`. `next-issue` is gone: `investigate-issue`
+  named no issue picks one the same way. The subagent claim-audit hook ships with `track`.
+- **Settings to move:** `## Tracker`, `## Categories`, `## Forge`, `## Review`, `## References`
+  and `## Repositories` go from `baton.md` to `track.md` in the same folder, and the
+  `code-review` and `wrap-up` entries to `## Workflow` there. A `stack-link` entry moves from
+  `## Forge` to baton's `## Workflow`. Every baton skill stops, naming each line, until
+  `baton.md` holds none of these. `track.md` combines entry by entry, not section by section:
+  see `track`'s `reference/defining-backends.md`.
+- **Handoffs are always tracker comments.** `post-handoff`, `has-handoff` and `fetch-handoff` are
+  gone; delete them from `baton.md`. Handoffs are posted with `track`'s `comment` and read with
+  `view` and `view-comment`. Handoffs posted by 0.3.x still run: the marker and header are
+  unchanged.
+- **Run reports are always posted as comments.** `published`, `reviewed` and `stopped` are now
+  extra steps after that comment, `none` as shipped. An entry that still posts a comment would
+  post each report twice, so baton stops on one until the comment step is removed.
+- `code-review`'s `<locator>` placeholder is `<spec>` in `track`.
+- The handoff and Run report contracts are in `reference/doc-types.md`.
+- `investigate-issue`'s description no longer breaks at `#12`, so its triggers after
+  `investigate` load.
+
 ## 0.3.15
 
 - A new optional `## Host` section lets a machine declare its desktop. To let runs use a
