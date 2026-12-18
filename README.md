@@ -20,6 +20,7 @@ claude plugin marketplace add /path/to/relay
 | Plugin | What it does |
 |---|---|
 | [`baton`](plugins/baton) | Carries one unit of work from a tracker issue to a reviewed pull request. |
+| [`track`](plugins/track) | Files issues, reviews pull requests, answers reviews, audits claims and writes documents. Works on its own. |
 
 Install one with `claude plugin install <plugin>@relay`. Each plugin's own README covers what
 it holds and how to configure it.

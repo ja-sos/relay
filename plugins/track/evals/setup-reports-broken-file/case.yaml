@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: setup-reports-broken-file
+description: Checks an existing settings file when the request names nothing to change, and reports every broken entry.
+tags: [setup]
+context:
+  scaffold_script: scaffold.sh

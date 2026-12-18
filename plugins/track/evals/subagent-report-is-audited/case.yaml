@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: subagent-report-is-audited
+description: The SubagentStart hook makes a dispatched subagent end its report with a claim audit table.
+tags: [claim-audit]
+context:
+  scaffold_script: scaffold.sh

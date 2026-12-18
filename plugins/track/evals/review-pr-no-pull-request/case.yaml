@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-pr-no-pull-request
+description: Asks which pull request is meant when the branch has none, and does not review the local diff instead.
+tags: [review-pr]
+context:
+  scaffold_script: scaffold.sh

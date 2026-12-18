@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: backend-undefined-operation
+description: A section with base none drops the shipped entries, so an operation it omits stops instead of reaching GitHub.
+tags: [backend]
+context:
+  scaffold_script: scaffold.sh

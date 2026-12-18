@@ -1,0 +1,9 @@
+{
+  "name": "track",
+  "version": "1.0.0",
+  "description": "Standalone skills for the work around a change: file issues, review pull requests, answer reviews, audit claims, and write documents that pass a gate. Tracker and forge calls are configurable; GitHub ships as the default.",
+  "author": {
+    "name": "ja-sos"
+  },
+  "license": "MIT"
+}
