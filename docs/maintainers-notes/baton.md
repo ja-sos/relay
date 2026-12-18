@@ -37,28 +37,7 @@ locator and `launcher=` bind.
 The handoff is a plan written against `base`, so on a question of code fact the working tree
 outranks it.
 
-### What this run may do unasked
-
-Invoking this skill is the request to commit and publish, so the standing rule against pushing
-unasked does not cover the run.
-
-The `EnterWorktree` and `ExitWorktree` tool descriptions otherwise hold `EnterWorktree` to an
-explicit instruction and `ExitWorktree` to the user asking; for this run, the steps that call
-them are that instruction.
-
-Every pull request this skill opens gets a `review-handoff` review, so the skill's invocation is
-the authorization to launch it.
-
-A run check starts an application and a browser with nobody present to approve them, so the run
-starts and stops those processes, and dispatches the subagent that drives them, unasked (#78).
-
-The may-not list holds actions an unattended run cannot obtain the ask that would authorize.
-
 ### Step 1 - Load
-
-Pairing `issue` and `closes` entries where the lists differ in length guesses at the rest, and
-a guess landing on `yes` shuts an issue the handoff said to leave open - on merge, with nothing
-left to undo it.
 
 A launcher name that cannot launch is cheapest caught at Step 1, before anything is built.
 
@@ -152,46 +131,6 @@ project writes as `none`.
 A pull request naming its deviation from the handoff is worth more than a stop naming the
 problem: the deviation gets reviewed, the stop waits for someone to look.
 
-### Step 3 - Test and verify, Run checks
-
-Run checks exist because the issue's probe (#78) showed `run` driving a web app unattended
-under both shipped launchers: a run can read most "Not verified here" items itself instead of
-leaving them all for a person.
-
-A failing run check is not a check failure under `fixing-check-failures.md` because the repo
-owner rejected that: it spends fix attempts and stops the run over an item the handoff only
-asked someone to look at (#78, Constraints).
-
-The checks run in a fresh subagent because the session that wrote the code is the one most
-likely to read the result it expects. The checks run after the handoff's commands and `verify`
-so a tree those already reject is never driven.
-
-A `(desktop)` item goes to the subagent only where the run may drive the desktop because
-driving one elsewhere means computer use on a person's own desktop, which an unattended run
-must not take over; the condition lives in `defining-backends.md`, `## Host`, so the skills
-cannot drift apart on it (#82).
-
-The subagent reports the ports it used because, where it picked free ports, no other context
-knows them, and Step 4's auditor takes each reading again on those ports (#78, handoff
-Decision 3).
-
-### Step 4 - Claim audit
-
-The run wrote the code, so it is the worst-placed context to judge its own claims; a fresh
-subagent audits them.
-
-The audit is given the skill's path rather than its name because an agent type carrying no
-`Skill` tool can still `Read`. The path is expanded first because the dispatched agent's shell
-does not carry the session's environment, so the unexpanded form reads as a literal and the
-audit runs without its checklist.
-
-Step 2 has already established the dispatch tool exists, so a failure at Step 4 is the dispatch
-and not the launcher. An unaudited claim is what the step exists to keep out of the pull request.
-
-Run-check readings get no exemption because `claim-audit` accepts only evidence from its own
-session, so the auditor takes each reading again itself. Letting the session that ran the
-checks audit its own readings was ruled out (#78).
-
 ### Step 5 - Pull request
 
 Claims the audit labelled unverified are statements the run made and could not probe, kept
@@ -212,13 +151,6 @@ the pull request is valid without it, and the ticket never moves.
 
 A failed later call in `pr-create` is a stop after Step 5 because, taken for a stop before Step
 5, it leaves an open pull request the issue never hears of.
-
-A passing item leaves `## Not verified here` because that heading is what a person still has
-to do; a passing reading stated in the body is evidence they can read instead.
-
-An item whose passing reading the audit did not accept stays beside the audit's verdict and
-reading, never Step 3's, because Step 3's is the reading the audit rejected. The reading sits
-only beside its item, not also under `## Unverified claims`, so the body lists it once.
 
 ### Step 6 - Report
 
@@ -269,27 +201,6 @@ A launcher starts this session, so the opening turn is machine-generated even th
 harness presents it exactly like a developer's own words. `launcher=` chooses nothing because
 the layer above is launched through the entry the handoff's `next` line names.
 
-### What this run may do unasked
-
-Invoking this skill is the request to commit and publish review fixes, so the standing rule
-against pushing unasked does not cover the run. The `EnterWorktree` and `ExitWorktree` tool
-descriptions otherwise hold them to an explicit instruction and to the user asking; for this
-run, the steps that call them are that instruction. The may-not list holds actions an
-unattended run cannot obtain the ask that would authorize.
-
-`request-reviewer` belongs to this run rather than `implement-handoff` so the external review
-arrives while this run can still act on it: requesting it at `implement-handoff` Step 5 with no
-wait would leave a review this run collects before it lands.
-
-Only the reviewer `request-reviewer` named gets a reply because that reviewer was asked in by
-the project's own configuration and is owed an answer; a reply in a thread anyone else opened
-would answer that person on the developer's behalf, with text nobody approved (#62). There is
-no `## Workflow` switch for the replies: `request-reviewer` already ships as `none`, and with
-`none` there is nobody to answer, so a second switch would gate the same thing twice.
-
-Run checks start and stop processes in this session unasked for the reason the
-`implement-handoff` note gives: nobody is present to approve them.
-
 ### Step 1 - Load
 
 Every operation is resolved before `EnterWorktree` because the same stop reached after it
@@ -337,21 +248,13 @@ only the working tree: committing it early hands that review an empty diff.
 
 The test that rules a finding outside the handoff's scope stays bound to the diff alone, unlike
 `self-review` Step 2's, because the unattended runs never read the `## References` section and
-read the handoff's citations instead (`defining-backends.md`). A finding this run defers still
+read the handoff's citations instead (`run-config.md`). A finding this run defers still
 reaches the pull request body as a standing finding, and `self-review` Step 2 re-rules it by
 where its fix lands (#73).
 
 The `unless` clause - a defect that exists only because of something the diff adds - is still
 checked against the diff, which is why `review-handoff` can carry it while it has no counterpart
 to `self-review`'s test 2 (#76).
-
-### Step 4 - Verify and audit
-
-`review-handoff` runs the handoff's whole "Not verified here" list rather than what the body
-still lists, because the loop's fixes can break an item `implement-handoff` passed. It runs
-them itself rather than in a subagent: the issue asked for a fresh subagent only in
-`implement-handoff`, and this session did not write the code it is checking. Running the checks
-in `review-handoff` alone was rejected (#78, Constraints).
 
 ### Step 5 - Push and update the pull request
 
@@ -505,11 +408,7 @@ Running a command the backend does not define is forbidden because an improvised
 
 ### Step 1 - Place
 
-Without the blank line after `<summary>`, GitHub renders the fenced header as literal backticks.
-
 The pointer is written to a file of its own since `comment` takes a path.
-
-With a fenced header the pointer would read as a second handoff, and a launcher handed its locator would start a second run on the branch the primary handoff already names.
 
 Bundling is a judgement made from the session's own work, and nothing here checks it.
 
@@ -519,35 +418,19 @@ The first handoff is not edited for rework because it alone carries the approach
 
 ### Step 2 - Header
 
-The header is fenced because a tracker renders consecutive lines as one paragraph, so an unfenced header arrives as prose.
-
 `base` must be on `origin` because a session that clones never sees a commit held only here.
 
 A repository with no `## Repositories` row is a stop because the commit cannot be checked in the only clone this machine offers for it, and the check run in the wrong clone answers confidently about the wrong repository rather than failing.
 
-`closes` is `no` on every handoff but the finishing one so the issue is not marked done while work on it remains.
-
-A bundle takes the primary's category because one pull request carries one label.
-
-The category is written exactly as the `## Categories` row spells it because a project can rename its categories, so the row is the spelling, not this skill.
-
 `pr-base` is not checked here because a stack is written top layer first - see `## Done` - so at the moment this handoff is posted the layer below has usually not pushed yet, and a check here would fail on every layer but the bottom one.
 
-Omitting `next` launches nothing, which is what every handoff written before this line did.
-
 The assets-in-a-stack question is settled before posting because the `next` lines are written on the way down and a layer's own header is fixed once it is posted.
-
-An upstream repository's next published version is something no run produces and no branch stands for.
-
-Of the asset path rules, the last two keep the path inside the root. The character rule keeps it out of a shell: the path is spent inside `test -e` by this step and again by the run, so a quote, a `$`, a backtick or a `;` in it would execute there.
 
 `root` is checked before any path because an empty one turns the second line into `test -e "/<path>"`, which answers about the filesystem root and can pass on a file nobody meant.
 
 The assets check runs here because the session that reads the handoff has nobody to ask where a file went.
 
-`run-checks` takes a port range only under a `shared-host` launcher because an
-`own-environment` launcher gives every session a machine of its own, so there is nothing to
-share. It is written only for a launcher in `launchers` because any other runs no checks, and
+`run-checks` is written only for a launcher in `launchers` because any other runs no checks, and
 the line would claim otherwise.
 
 ### Step 3 - Body
@@ -618,7 +501,7 @@ With no pull request, the target is the full branch diff against the merge targe
 
 The spec is resolved because the shipped `code-review` entry passes only `<target>` (`track`'s `github.md`, `## Workflow`), so `code-review` never sees what the issue and handoff ask for.
 
-With no pull request there is no spec, because `resolving-the-spec.md` reaches issues only through `pr-issues`.
+With no pull request there is no spec, because `handoff-format.md` reaches issues only through `pr-issues`.
 
 ### Step 1 - Review
 
@@ -652,7 +535,7 @@ The pre-publish check question is kept separate from asking to publish because a
 
 `pr-update` runs whenever Step 2 collected an item because closing an item changes the body.
 
-## reference/defining-backends.md
+## reference/run-config.md
 
 ### Where overrides live
 
@@ -742,7 +625,7 @@ Every run report is posted with `comment`, and `published`, `reviewed` and `stop
 as extra steps, because a handoff and its reports always live on the issue as comments: an entry
 can add a ticket move, but not replace the report.
 
-## reference/backend-github.md
+## reference/run-config.md, `# Shipped settings`
 
 ### Launcher
 
@@ -777,7 +660,7 @@ Playwright, and the probe's cloud session used it.
 
 `started` is `none` because a GitHub issue has no in-progress state.
 
-`reviewed` and `published` are separate for the reason this file gives under `defining-backends.md`, Operations.
+`reviewed` and `published` are separate for the reason this file gives under `run-config.md`, Operations.
 
 `verify` is `repo-tests` because GitHub says nothing about how a project is built.
 
@@ -786,27 +669,74 @@ the report is posted.
 
 `stack-link` is `none` because `pr-create` already opens each layer against the one below it.
 
-## reference/reviewing-run-output.md
+## reference/run-config.md, `# Shipped settings`, `## Launcher`, `cloud`
 
-### Whose code this is
+The `cloud` entry starts a cloud session directly and has no routine route, as a fallback or
+otherwise. The `implement <owner>/<repo>` and `review <owner>/<repo>` routines were a
+workaround for cloud sessions that did not clone the repository properly. A session started
+directly now arrives with it: on 2026-11-03 a `claude --cloud` session cloned `ja-sos/relay`,
+with `origin` at `https://github.com/ja-sos/relay` and `HEAD` at `95ca8da`, before its first
+turn. Keeping a routine as a fallback kept the workaround in use. That day the #57 run's
+reviewer launch went to `review ja-sos/relay` through `fire_trigger` and was refused, and the
+#59 launch fired `implement ja-sos/relay` through a `~/.claude/baton.md` restating 0.3.1's
+route order. 0.3.2's own `RemoteTrigger` route would have fired it from the same local session,
+which carried no `create_session`. Do not add a routine route back; a session that can start no
+cloud session fails at Step 1 instead.
 
-Each artifact the run produced is an unverified assertion by an agent whose reasoning cannot be inspected.
+`create_session` is looked for among the session's loaded tools before `ToolSearch`. A cloud
+session started by `claude --cloud` on 2026-11-03 carried
+`mcp__claude-code-remote__create_session` already loaded, and `ToolSearch +remote create_session`
+returned no such tool, since the search returns deferred tools only. An entry that finds it by
+search alone reports a session that has it as one without it.
 
-### Collecting the review threads
+`claude --cloud` is the second tool because a local CLI session can carry no
+`claude-code-remote` tools: on 2026-11-03, `ToolSearch +remote create_session list_triggers
+fire_trigger` in a local 2.1.317 session returned `RemoteTrigger` and nothing from that server.
+The command runs under `script` because, from the Bash tool, it exits with `Error: --cloud
+requires an interactive terminal.` Its prompt sits directly after `--cloud` because a flag there
+fails with `Error: --cloud requires a description.`, and `--model` after the prompt took effect:
+a session launched with `--model claude-sonnet-5-5` reported `init: model=claude-sonnet-5-5`.
 
-There is no resolved-state filter because, unlike in `address-review`, a resolved thread here records an agent's claim and nothing more.
+`create_session` with `source_url` started a review session with the repository attached on
+2026-10-29 (issue #53). `create_trigger` was passed over because it takes no `sources`.
 
-The first comment's id and author are kept because `review-handoff` Step 6 replies in the threads
-the requested reviewer opened, and the collected threads are the only place it can find either.
-`self-review` writes back to no thread and carries them unused.
+## reference/handoff-format.md
 
-### Dispositions
+### The comment
 
-The two judgements a round makes on its own take a disposition so neither reaches the reader as silence.
+Without the blank line after `<summary>`, GitHub renders the fenced header as literal backticks.
 
-Every finding carries its severity because an unresolved Critical and a Minor left alone are different news.
+### Pointers
 
-## reference/resolving-the-spec.md
+With a fenced header the pointer would read as a second handoff, and a launcher handed its locator would start a second run on the branch the primary handoff already names.
+
+### The header
+
+The header is fenced because a tracker renders consecutive lines as one paragraph, so an unfenced header arrives as prose.
+
+`closes` is `no` on every handoff but the finishing one so the issue is not marked done while work on it remains.
+
+A bundle takes the primary's category because one pull request carries one label.
+
+The category is written exactly as the `## Categories` row spells it because a project can rename its categories, so the row is the spelling, not this skill.
+
+Omitting `next` launches nothing, which is what every handoff written before this line did.
+
+An upstream repository's next published version is something no run produces and no branch stands for.
+
+Of the asset path rules, the last two keep the path inside the root. The character rule keeps it out of a shell: the path is spent inside `test -e` by this step and again by the run, so a quote, a `$`, a backtick or a `;` in it would execute there.
+
+`run-checks` takes a port range only under a `shared-host` launcher because an
+`own-environment` launcher gives every session a machine of its own, so there is nothing to
+share.
+
+### Reading a handoff
+
+Pairing `issue` and `closes` entries where the lists differ in length guesses at the rest, and
+a guess landing on `yes` shuts an issue the handoff said to leave open - on merge, with nothing
+left to undo it.
+
+## reference/handoff-format.md, Which handoff binds a pull request
 
 Moved from `address-review` Step 1 (#71), so that `self-review` resolves the same spec by the same rules. Each caller keeps what is its own: reading the routed documents, and stating the spec, which names those documents too.
 
@@ -818,7 +748,106 @@ Other issues found are context, not spec: a follow-up `baton:self-review` filed 
 
 A dropped issue is named as not found or not readable with this session's credentials because a backend can answer not-found for an issue the session cannot read.
 
-## reference/per-issue-calls.md
+## reference/handoff-format.md, Bundles
+
+`implement-handoff` Step 5 picks each issue's reference line by that issue's own `closes` value.
+A `closes` line on an issue the bundle leaves open shuts it on merge whatever remains open on
+it, and the run has no way to reopen it. An issue whose line goes missing from the body is
+unlinked on merge, and nothing errors.
+
+## reference/run-rules.md
+
+### What a run may do unasked, implement-handoff
+
+Invoking this skill is the request to commit and publish, so the standing rule against pushing
+unasked does not cover the run.
+
+The `EnterWorktree` and `ExitWorktree` tool descriptions otherwise hold `EnterWorktree` to an
+explicit instruction and `ExitWorktree` to the user asking; for this run, the steps that call
+them are that instruction.
+
+Every pull request this skill opens gets a `review-handoff` review, so the skill's invocation is
+the authorization to launch it.
+
+A run check starts an application and a browser with nobody present to approve them, so the run
+starts and stops those processes, and dispatches the subagent that drives them, unasked (#78).
+
+The may-not list holds actions an unattended run cannot obtain the ask that would authorize.
+
+### What a run may do unasked, review-handoff
+
+Invoking this skill is the request to commit and publish review fixes, so the standing rule
+against pushing unasked does not cover the run. The `EnterWorktree` and `ExitWorktree` tool
+descriptions otherwise hold them to an explicit instruction and to the user asking; for this
+run, the steps that call them are that instruction. The may-not list holds actions an
+unattended run cannot obtain the ask that would authorize.
+
+`request-reviewer` belongs to this run rather than `implement-handoff` so the external review
+arrives while this run can still act on it: requesting it at `implement-handoff` Step 5 with no
+wait would leave a review this run collects before it lands.
+
+Only the reviewer `request-reviewer` named gets a reply because that reviewer was asked in by
+the project's own configuration and is owed an answer; a reply in a thread anyone else opened
+would answer that person on the developer's behalf, with text nobody approved (#62). There is
+no `## Workflow` switch for the replies: `request-reviewer` already ships as `none`, and with
+`none` there is nobody to answer, so a second switch would gate the same thing twice.
+
+Run checks start and stop processes in this session unasked for the reason the
+`implement-handoff` note above gives: nobody is present to approve them.
+
+### Run checks, In implement-handoff
+
+Run checks exist because the issue's probe (#78) showed `run` driving a web app unattended
+under both shipped launchers: a run can read most "Not verified here" items itself instead of
+leaving them all for a person.
+
+A failing run check is not a check failure under `run-rules.md`, "Check failures" because the repo
+owner rejected that: it spends fix attempts and stops the run over an item the handoff only
+asked someone to look at (#78, Constraints).
+
+The checks run in a fresh subagent because the session that wrote the code is the one most
+likely to read the result it expects. The checks run after the handoff's commands and `verify`
+so a tree those already reject is never driven.
+
+A `(desktop)` item goes to the subagent only where the run may drive the desktop because
+driving one elsewhere means computer use on a person's own desktop, which an unattended run
+must not take over; the condition lives in `run-config.md`, `## Host`, so the skills
+cannot drift apart on it (#82).
+
+The subagent reports the ports it used because, where it picked free ports, no other context
+knows them, and Step 4's auditor takes each reading again on those ports (#78, handoff
+Decision 3).
+
+### Run checks, In review-handoff
+
+`review-handoff` runs the handoff's whole "Not verified here" list rather than what the body
+still lists, because the loop's fixes can break an item `implement-handoff` passed. It runs
+them itself rather than in a subagent: the issue asked for a fresh subagent only in
+`implement-handoff`, and this session did not write the code it is checking. Running the checks
+in `review-handoff` alone was rejected (#78, Constraints).
+
+### Run checks, Placing run-check results
+
+A passing item leaves `## Not verified here` because that heading is what a person still has
+to do; a passing reading stated in the body is evidence they can read instead.
+
+An item whose passing reading the audit did not accept stays beside the audit's verdict and
+reading, never the run check's, because the run check's is the reading the audit rejected. The reading sits
+only beside its item, not also under `## Unverified claims`, so the body lists it once.
+
+### The claim audit
+
+The run wrote the code, so it is the worst-placed context to judge its own claims; a fresh
+subagent audits them.
+
+The skill has already established the dispatch tool exists, so a failure here is the dispatch
+and not the launcher. An unaudited claim is what the step exists to keep out of the pull request.
+
+Run-check readings get no exemption because `claim-audit` accepts only evidence from its own
+session, so the auditor takes each reading again itself. Letting the session that ran the
+checks audit its own readings was ruled out (#78).
+
+## reference/run-rules.md, Per-issue calls
 
 Moved from `implement-handoff` Step 1 and Stopping, and `review-handoff` Step 6 and Stopping.
 
@@ -840,6 +869,81 @@ The report names its handoff locator on the line after the marker because one is
 several handoffs - the layers of a stack, or a fresh handoff after a re-investigation. A marker
 that named only the operation would let a report on one of them finish every handoff posted
 before it, and hand a still-waiting layer's port block to a new run.
+
+## reference/run-rules.md, Check failures
+
+A failing check used to end both unattended runs outright. Issue #57 records a `review-handoff`
+run on a .NET repository whose `verify` ran cleanup, then tests and lint: lint failed on
+analyzer warning CA1859, on a field in a test file one of the review's own fixes had edited, and
+the run stopped at Step 4 and pushed none of its three fixes for want of a one-line type change.
+
+The rule has one file of its own, loaded by both skills, so the bound and the scope rule have one
+owner. `reviewing-run-output.md` was ruled out as its home: `self-review` loads it and
+`implement-handoff` does not, and its provenance section addresses a reviewer of an unattended
+run's branch rather than the run writing it. A paragraph in each skill would have given the rule
+two owners.
+
+The bound is 3 to match `review-handoff`'s three-round loop cap. Each attempt re-runs the whole
+sequence from its first step because a sequence that rewrites files does so before its checks,
+and a fix the formatter has not seen is unchecked.
+
+There is no backend attribute for the bound because it covers the handoff's own commands as well
+as `verify`, and a `verify` attribute cannot reach them.
+
+Scope is set by cause and by the files a fix edits, not by where a failure is reported. A
+failure that also occurs at the merge-base is a stop, because the branch did not cause it: that
+is the issue's "a test already failing on the base". Any other failure is fixed, and a fix edits
+only files the branch's diff changes. Keying scope on the reported file instead would make the
+commonest failure - the change breaking an existing test in a file it did not touch - a stop
+with no attempt, and would leave a failure that names no file, such as a `grep -c` check
+printing the wrong count, with no rule at all. The CA1859 case is admitted either way.
+
+The branch's diff deepens a shallow clone first because `review-handoff` Step 2 fetches only the
+head ref and a `create_session` clone carries 50 commits by default, so `<branch point>` can lie
+outside the clone's history, where `git merge-base` exits non-zero and every check failure would
+be a stop.
+
+The branch's diff is computed in the worktree from `<branch point>` rather than read from the
+pull request, because `pr-view` cannot supply a base ref: the `gh` route's `pr-view` returns
+none. The untracked-files listing adds the files a fix created that nothing has committed yet.
+It diffs against the merge-base with `<branch point>`, not against `<branch point>` itself,
+because `origin/<pr-base>` can move after this layer was cut, and a plain diff would then list
+the files the layer below changed since. `review-handoff` Step 2 fetches only the head ref, so
+the reference file fetches `<pr-base>` itself.
+
+A fix may not edit a failing test's assertions, because that makes the test agree with the code
+rather than the code with the test.
+
+A loop fix in `review-handoff` counts as reviewed when the next round's item 4 reviewed it,
+since item 4 reviews the uncommitted tree that holds it. Only the fixes no later round covered -
+Step 4's, and item 2's in the round that ends the loop - go unreviewed. This narrows the issue's
+wording ("reach no code-review round") to what actually runs.
+
+Step 4's fixes are committed before each re-run because Step 4 runs with nothing uncommitted;
+otherwise the re-run checks a tree Step 5 will not push.
+
+`implement-handoff` marks none of its check fixes unreviewed because that run reviews nothing,
+and `review-handoff`'s first round reviews the whole pull request.
+
+## reference/reviewing-run-output.md
+
+### Whose code this is
+
+Each artifact the run produced is an unverified assertion by an agent whose reasoning cannot be inspected.
+
+### Collecting the review threads
+
+There is no resolved-state filter because, unlike in `address-review`, a resolved thread here records an agent's claim and nothing more.
+
+The first comment's id and author are kept because `review-handoff` Step 6 replies in the threads
+the requested reviewer opened, and the collected threads are the only place it can find either.
+`self-review` writes back to no thread and carries them unused.
+
+### Dispositions
+
+The two judgements a round makes on its own take a disposition so neither reaches the reader as silence.
+
+Every finding carries its severity because an unresolved Critical and a Minor left alone are different news.
 
 ## reference/stacked-handoff.md
 
@@ -900,99 +1004,6 @@ Assets are resolved at Step 1 rather than at the first read because a stop after
 `EnterWorktree` leaves a worktree standing. The run never carries on with the assets that did
 resolve because the handoff listed all of them because the work needs all of them. A path the
 `assets` line does not carry is not an asset the run has, whatever the body calls it.
-
-## reference/bundled-issues.md
-
-`implement-handoff` Step 5 picks each issue's reference line by that issue's own `closes` value.
-A `closes` line on an issue the bundle leaves open shuts it on merge whatever remains open on
-it, and the run has no way to reopen it. An issue whose line goes missing from the body is
-unlinked on merge, and nothing errors.
-
-## reference/fixing-check-failures.md
-
-A failing check used to end both unattended runs outright. Issue #57 records a `review-handoff`
-run on a .NET repository whose `verify` ran cleanup, then tests and lint: lint failed on
-analyzer warning CA1859, on a field in a test file one of the review's own fixes had edited, and
-the run stopped at Step 4 and pushed none of its three fixes for want of a one-line type change.
-
-The rule has one file of its own, loaded by both skills, so the bound and the scope rule have one
-owner. `reviewing-run-output.md` was ruled out as its home: `self-review` loads it and
-`implement-handoff` does not, and its provenance section addresses a reviewer of an unattended
-run's branch rather than the run writing it. A paragraph in each skill would have given the rule
-two owners.
-
-The bound is 3 to match `review-handoff`'s three-round loop cap. Each attempt re-runs the whole
-sequence from its first step because a sequence that rewrites files does so before its checks,
-and a fix the formatter has not seen is unchecked.
-
-There is no backend attribute for the bound because it covers the handoff's own commands as well
-as `verify`, and a `verify` attribute cannot reach them.
-
-Scope is set by cause and by the files a fix edits, not by where a failure is reported. A
-failure that also occurs at the merge-base is a stop, because the branch did not cause it: that
-is the issue's "a test already failing on the base". Any other failure is fixed, and a fix edits
-only files the branch's diff changes. Keying scope on the reported file instead would make the
-commonest failure - the change breaking an existing test in a file it did not touch - a stop
-with no attempt, and would leave a failure that names no file, such as a `grep -c` check
-printing the wrong count, with no rule at all. The CA1859 case is admitted either way.
-
-The branch's diff deepens a shallow clone first because `review-handoff` Step 2 fetches only the
-head ref and a `create_session` clone carries 50 commits by default, so `<branch point>` can lie
-outside the clone's history, where `git merge-base` exits non-zero and every check failure would
-be a stop.
-
-The branch's diff is computed in the worktree from `<branch point>` rather than read from the
-pull request, because `pr-view` cannot supply a base ref: the `gh` route's `pr-view` returns
-none. The untracked-files listing adds the files a fix created that nothing has committed yet.
-It diffs against the merge-base with `<branch point>`, not against `<branch point>` itself,
-because `origin/<pr-base>` can move after this layer was cut, and a plain diff would then list
-the files the layer below changed since. `review-handoff` Step 2 fetches only the head ref, so
-the reference file fetches `<pr-base>` itself.
-
-A fix may not edit a failing test's assertions, because that makes the test agree with the code
-rather than the code with the test.
-
-A loop fix in `review-handoff` counts as reviewed when the next round's item 4 reviewed it,
-since item 4 reviews the uncommitted tree that holds it. Only the fixes no later round covered -
-Step 4's, and item 2's in the round that ends the loop - go unreviewed. This narrows the issue's
-wording ("reach no code-review round") to what actually runs.
-
-Step 4's fixes are committed before each re-run because Step 4 runs with nothing uncommitted;
-otherwise the re-run checks a tree Step 5 will not push.
-
-`implement-handoff` marks none of its check fixes unreviewed because that run reviews nothing,
-and `review-handoff`'s first round reviews the whole pull request.
-
-## reference/backend-github.md, `## Launcher`, `cloud`
-
-The `cloud` entry starts a cloud session directly and has no routine route, as a fallback or
-otherwise. The `implement <owner>/<repo>` and `review <owner>/<repo>` routines were a
-workaround for cloud sessions that did not clone the repository properly. A session started
-directly now arrives with it: on 2026-11-03 a `claude --cloud` session cloned `ja-sos/relay`,
-with `origin` at `https://github.com/ja-sos/relay` and `HEAD` at `95ca8da`, before its first
-turn. Keeping a routine as a fallback kept the workaround in use. That day the #57 run's
-reviewer launch went to `review ja-sos/relay` through `fire_trigger` and was refused, and the
-#59 launch fired `implement ja-sos/relay` through a `~/.claude/baton.md` restating 0.3.1's
-route order. 0.3.2's own `RemoteTrigger` route would have fired it from the same local session,
-which carried no `create_session`. Do not add a routine route back; a session that can start no
-cloud session fails at Step 1 instead.
-
-`create_session` is looked for among the session's loaded tools before `ToolSearch`. A cloud
-session started by `claude --cloud` on 2026-11-03 carried
-`mcp__claude-code-remote__create_session` already loaded, and `ToolSearch +remote create_session`
-returned no such tool, since the search returns deferred tools only. An entry that finds it by
-search alone reports a session that has it as one without it.
-
-`claude --cloud` is the second tool because a local CLI session can carry no
-`claude-code-remote` tools: on 2026-11-03, `ToolSearch +remote create_session list_triggers
-fire_trigger` in a local 2.1.317 session returned `RemoteTrigger` and nothing from that server.
-The command runs under `script` because, from the Bash tool, it exits with `Error: --cloud
-requires an interactive terminal.` Its prompt sits directly after `--cloud` because a flag there
-fails with `Error: --cloud requires a description.`, and `--model` after the prompt took effect:
-a session launched with `--model claude-sonnet-5-5` reported `init: model=claude-sonnet-5-5`.
-
-`create_session` with `source_url` started a review session with the repository attached on
-2026-10-29 (issue #53). `create_trigger` was passed over because it takes no `sources`.
 
 ## skills/implement-handoff/SKILL.md, Step 1, the launcher check
 

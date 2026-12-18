@@ -3,6 +3,20 @@
 What changed in each baton version that a backend file, a restated section or a handoff
 written for an earlier version has to account for. Newest first.
 
+## 1.0.1
+
+No skill behaves differently. The reference files hold one subject each, and the skills point to
+them for the rules they share:
+
+- `reference/run-config.md` holds baton's settings and their shipped defaults. It replaces
+  `defining-backends.md` and `backend-github.md`.
+- `reference/handoff-format.md` holds the handoff's layout, header and pointers, how a run reads
+  a handoff, bundles, and which handoff binds a pull request. It replaces `bundled-issues.md` and
+  `resolving-the-spec.md`.
+- `reference/run-rules.md` holds what an unattended run may do, run checks, the claim audit,
+  check failures and per-issue calls. It replaces `per-issue-calls.md` and
+  `fixing-check-failures.md`.
+
 ## 1.0.0
 
 baton now holds only the five skills that pass work between sessions, and depends on `track`

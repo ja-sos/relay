@@ -36,7 +36,7 @@ Each is invocable as `/baton:<name>`, and each also fires on its own description
 Tracker, forge and review settings are `track`'s: `/track:setup` writes them to `track.md`.
 
 baton's own settings live in `.claude/baton.md` for a project and `~/.claude/baton.md` for you,
-and `reference/defining-backends.md` lists them. The shipped defaults work on GitHub. Change
+and `reference/run-config.md` lists them. The shipped defaults work on GitHub. Change
 them by hand:
 
 - `## Launcher` starts runs: `cloud` and `local` ship.

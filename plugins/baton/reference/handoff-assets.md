@@ -28,12 +28,12 @@ test -e "<root>/<path>"
 Four things are a stop, each **naming every path that did not resolve** rather than the first:
 
 - No loaded backend file defines `## Assets`. A cloud run always reaches this stop
-  (`defining-backends.md`, `## Sections`, on `## Assets`); the report says so rather than
+  (`run-config.md`, `## Sections`, on `## Assets`); the report says so rather than
   reporting a broken backend.
-- `root` fails what `defining-backends.md`, `## Sections`, on `## Assets`, requires of it.
+- `root` fails what `run-config.md`, `## Sections`, on `## Assets`, requires of it.
   Check it before any path.
-- A path is invalid by `write-handoff` Step 2's validity rule. Never quote around an invalid
-  path to make it run.
+- A path is invalid by the validity rule in `handoff-format.md`, "The header". Never quote around an
+  invalid path to make it run.
 - A path `test -e` does not find under `root`.
 
 A read that is denied or left unanswered is a path that did not resolve, and takes the stop
